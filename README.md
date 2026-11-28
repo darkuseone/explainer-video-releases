@@ -3,3 +3,6 @@
 
 ## Инструкция по сборке роликов
 Полная инструкция для агентов: [docs/VIDEO_PIPELINE.md](docs/VIDEO_PIPELINE.md). Скрипты сборки лежат в `docs/scripts/`, фото-референс в `docs/assets/ref_markus.png`.
+
+## Профи-монтаж и сторонние скиллы
+Как совмещать новые инструменты со стеком (HyperFrames, рисовка, 3D, словные капшены, блюр-зоны, звук): [docs/guides/pro_editing_playbook.md](docs/guides/pro_editing_playbook.md). Лицензии, версии и проверка безопасности 15 репозиториев: [docs/third_party/README.md](docs/third_party/README.md).
