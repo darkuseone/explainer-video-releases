@@ -23,11 +23,14 @@ WD=json.load(open(B+'../v/words_chk.json'))
 WC=json.load(open(B+'../v/words_cta.json'))
 def w(i): return WD[i][0]+OFF
 def c(i): return WD[i][0]+OFF-0.08      # cut point just before word i
-AV0=round(WD[-1][1]+OFF+0.24,2)       # avatar clip start (HeyGen, 3.88 s, speech from +0.15)
-CTA0=AV0+0.15
-SHR=AV0+1.95                          # avatar shrinks into the end card ("Переходи...")
-TCLK=AV0+2.75                         # click on the link ("ссылке")
-TOT=round(AV0+3.88+0.72,2)
+AV0=round(WD[-1][1]+OFF+0.08,2)       # game ends -> avatar card drops in from the top (v2)
+DROP=0.30                             # fall time, lands at AV0+DROP with a bounce + shake
+CTA0=AV0+DROP+0.04                    # CTA speech starts right after the landing
+AVS=CTA0-0.15                         # HeyGen clip start (its audio has a 0.15 s lead)
+SHR=CTA0+2.30                         # avatar shrinks into the end card ("можно...")
+TCLK=CTA0+3.08                        # click on the link ("ссылке")
+TOT=round(CTA0+WC[-1][1]+1.0,2)       # ~1 s hold after the last word so the end card can be read
+AMB=(38,26,12)                        # dark amber of the last game shots (epic_h, gold grade) for the edge shade
 META={}
 for d in SHD:
     try: META.update({k:v for k,v in json.load(open(d+'meta.json')).items() if k not in META})
@@ -130,7 +133,7 @@ SC=[
  (c(138), c(143),'hg_court','vert',V(src=0.0,z0=1.0,z1=1.06,tr=('flash',0.15))),
  (c(143), c(151),'hg_court','vert',V(src=3.4,z0=1.0,z1=1.1)),
  (c(151), c(156),'anth_v','vert',V(src=1.5,z0=1.0,z1=1.1,gold=0.2,tr=('dissolve',0.2))),
- (c(156), AV0-0.3,'epic_h','win',V(src=0.5,z0=1.05,z1=1.15,gold=0.25)),
+ (c(156), AV0+DROP+0.05,'epic_h','win',V(src=0.5,z0=1.05,z1=1.15,gold=0.25)),
 ]
 
 def scene_frame(k,t):
@@ -154,7 +157,7 @@ def scene_frame(k,t):
     return base
 
 def base_frame(t):
-    if t>=AV0-0.3: return None
+    if t>=AV0: return None
     k=max(i for i,s in enumerate(SC) if s[0]<=t+1e-9)
     cur=scene_frame(k,t)
     tr=SC[k][4].get('tr')
@@ -256,10 +259,10 @@ def scaled(im,s):
 # ---------- captions (1-2 words, white + black outline, key words yellow) ----------
 KEY={'250','дракона,','добычу','двое,','звал.','корея.','2005.','эйрин.','антарас.','lineage','2.','дракон','падает.','невидимости.',
      'r-богач','дроп.','любой,','рядом.','2','заточки,','13','воскрешения','ожерелье.','4','миллиарда','адены.','11','тысяч','долларов',
-     'деньгами.','сасорис','пропал.','имуществом.','адвоката','счёт.','вора,','запора.','незнакомцу.','ip.','сам.','суд.','штраф.',
+     'деньгами.','настоящую','сасорис','пропал.','имуществом.','адвоката','счёт.','вора,','запора.','незнакомцу.','ip.','сам.','суд.','штраф.',
      'миллиона','вон.','серьга','прецедентом.','реальными','мобильную','2?','ссылке','профиля.'}
 DISP={24:'Lineage',25:'2.',34:'R-богач',35:None,92:'пока их',93:None,47:'лут с',59:'заточки,',60:None,71:'адены.',114:'счёт.',67:'Остальное —',68:None,82:'чём'}
-DISPC={4:'Lineage',5:'2?'}
+DISPC={5:'Lineage',6:'2'}
 HIDE=[(c(34),c(41)-0.02)]               # nickname tags carry the text
 def build_groups():
     words=[]
@@ -290,7 +293,7 @@ def build_groups():
     for j,g in enumerate(G):
         t0=g[0][0]-0.03; t1=(G[j+1][0][0]-0.03) if j+1<len(G) else g[-1][1]+0.4
         t1=min(t1,g[-1][1]+0.45)
-        if t0<AV0-0.3<t1: t1=AV0-0.3
+        if t0<AV0<t1: t1=AV0
         out.append((t0,t1,g))
     return out
 GROUPS=build_groups()
@@ -468,7 +471,7 @@ def story_graphics(b,t):
     slap(b,note_img(('«продал незнакомцу»',),720,53,sizes=(74,)),540,330,t,w(128)-0.04,c(131)-0.1,rot=-3)
     fine(b,t,w(140)-0.05,c(143)-0.05)
     slap(b,note_img(('= 1 серьга Антараса',),760,57,sizes=(76,)),540,330,t,w(146)-0.04,c(151)-0.1,rot=-2)
-    stamp_show(b,t,w(154)-0.04,AV0-0.35,'ПРЕЦЕДЕНТ',330,col=GOLD2,size=96)
+    stamp_show(b,t,w(154)-0.04,AV0-0.12,'ПРЕЦЕДЕНТ',330,col=GOLD2,size=96)
 
 # ---------- end screen ----------
 @functools.lru_cache(None)
@@ -531,7 +534,67 @@ def circ_mask(d_):
     m=Image.new('L',(d_*3,d_*3),0); ImageDraw.Draw(m).ellipse((0,0,d_*3-1,d_*3-1),fill=255); return m.resize((d_,d_),Image.LANCZOS)
 
 def av_frame(t):
-    i=int(math.floor((t-AV0)*FPS+1e-6))+1; return load('av9',i)
+    i=int(math.floor((t-AVS)*FPS+1e-6))+1; n=META.get('av9',113)
+    if i>n:   # idle tail: slow ping-pong over the last 6 silent frames instead of a frozen face
+        k=(i-n)//2; per=10; k%=per; i=n-(k if k<=5 else per-k)
+    return load('av9',max(1,i))
+
+@functools.lru_cache(None)
+def amber_edges():
+    """edge shade in the game's amber: ~18% of the width / ~14% of the height from each edge"""
+    yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
+    ex=np.clip(1-np.minimum(xx,W-1-xx)/(W*0.18),0,1); ey=np.clip(1-np.minimum(yy,H-1-yy)/(H*0.14),0,1)
+    e=1-(1-ex**1.7)*(1-ey**1.7)
+    L=Image.new('RGBA',(W,H),AMB+(255,)); L.putalpha(Image.fromarray((e*225).astype(np.uint8))); return L
+
+def drop_pose(t):
+    """(dy, dx, scale) of the falling avatar card"""
+    u=t-AV0
+    if u<DROP: return -H*(1-(u/DROP)**2), 0.0, 1.06
+    v=u-DROP
+    dy=38*math.exp(-v*8)*math.sin(v*30)
+    dx=11*math.exp(-v*10)*math.sin(v*61+0.7)
+    return dy, dx, 1.0+0.06*math.exp(-v*7)
+
+def avatar_card(t):
+    """full-screen avatar frame with the amber edge shade and the bottom caption gradient"""
+    b=av_frame(t).convert('RGBA')
+    b.alpha_composite(amber_edges())
+    v=t-(AV0+DROP)
+    if v>0:   # warm carry-over from the game grade right after the landing
+        a=int(55*math.exp(-v*2.5))
+        if a>2: b.alpha_composite(Image.new("RGBA",(W,H),(240,190,120,a)))
+    sh=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(sh)
+    for y in range(1000,H,8): d.rectangle((0,y,W,y+8),fill=(0,0,0,int(150*((y-1000)/(H-1000))**1.5)))
+    b.alpha_composite(sh); return b
+
+def drop_frame(t,under):
+    """avatar card falling onto the last game frame (under), then bounce + shake"""
+    dy,dx,s=drop_pose(t); card=avatar_card(t)
+    if s!=1.0:
+        cw,ch=int(W*s),int(H*s); card=card.resize((cw,ch),Image.BILINEAR)
+    else: cw,ch=W,H
+    u=t-AV0
+    if u<DROP:   # vertical motion blur ~ speed of the fall
+        sp=int(min(300,2*H*u/DROP**2/FPS*0.6))
+        if sp>6:   # box blur along the fall (180-degree shutter), transparent past the bottom edge
+            a=np.asarray(card).astype(np.float32); a[...,:3]*=a[...,3:4]/255
+            a=np.concatenate([a,np.zeros((sp,cw,4),np.float32)],0)
+            cs=np.concatenate([np.zeros((1,cw,4),np.float32),np.cumsum(a,0)],0)
+            o=(cs[sp:sp+ch]-cs[0:ch])/sp
+            al=np.maximum(o[...,3:4],1e-3); o[...,:3]=o[...,:3]*255/al
+            card=Image.fromarray(np.clip(o,0,255).astype(np.uint8),'RGBA')
+        q=ease(u/DROP); under=under.copy()
+        under.alpha_composite(Image.new('RGBA',(W,H),AMB+(int(170*q),)))
+        y_edge=int(H+dy)   # shadow under the card's bottom edge
+        sh=Image.new('RGBA',(W,90),(0,0,0,0)); dd=ImageDraw.Draw(sh)
+        for y in range(90): dd.line((0,y,W,y),fill=(0,0,0,int(160*(1-y/90)**2)))
+        if 0<y_edge<H: under.alpha_composite(sh,(0,y_edge))
+        b=under
+    else:
+        b=Image.new('RGBA',(W,H),(0,0,0,255))
+    b.alpha_composite(card,(int(W/2-cw/2+dx),int(H/2-ch/2+dy)))
+    return b
 
 def avatar_circle(b,t,cx,cy,d_,src_c,src_side,ring_a=1.0):
     im=av_frame(t); sx,sy=src_c; h_=src_side/2
@@ -544,11 +607,9 @@ def avatar_circle(b,t,cx,cy,d_,src_c,src_side,ring_a=1.0):
     b.paste(cr,(int(cx-d_/2),int(cy-d_/2)),circ_mask(d_))
 
 def end_frame(t):
-    if t<SHR:   # avatar full screen
-        b=av_frame(t).convert('RGBA')
-        sh=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(sh)
-        for y in range(1000,H,8): d.rectangle((0,y,W,y+8),fill=(0,0,0,int(150*((y-1000)/(H-1000))**1.5)))
-        b.alpha_composite(sh); return b
+    if t<SHR:   # avatar full screen (lands at AV0+DROP)
+        if t<AV0+0.9: return None   # drop/bounce is composed in frame() over the game frame
+        return avatar_card(t)
     q=eout((t-SHR)/0.5)
     b=end_bg().copy(); particles(b,t)
     # logos row
@@ -561,9 +622,9 @@ def end_frame(t):
     # full frame fading out while the circle forms
     if q<1:
         fa=1-ease((t-SHR)/0.22)
-        if fa>0: b.alpha_composite(fade_in(av_frame(t).convert('RGBA'),fa))
-    d_=int(lerp(1100,430,q)); cx=lerp(560,540,q); cy=lerp(620,710,q)
-    avatar_circle(b,t,cx,cy,d_,(lerp(560,575,q),lerp(620,600,q)),lerp(1100,700,q),ring_a=q)
+        if fa>0: b.alpha_composite(fade_in(avatar_card(t),fa))
+    d_=int(lerp(1100,430,q)); cx=540; cy=lerp(660,710,q)
+    avatar_circle(b,t,cx,cy,d_,(540,lerp(660,650,q)),lerp(1100,760,q),ring_a=q)
     # name + link pill
     tn=SHR+0.25
     if t>=tn:
@@ -602,12 +663,11 @@ def vignette():
 def frame(t):
     bf=base_frame(t)
     if bf is None:
-        b=end_frame(max(t,AV0))
-        if t<AV0+0.1:
+        b=end_frame(t)
+        if b is None:   # avatar card drops onto the frozen-on last game shot
             tt=min(t,SC[-1][1]-0.01)
-            prev=scene_frame(len(SC)-1,tt); story_graphics(prev,tt)
-            q=ease((t-(AV0-0.3))/0.4); b=Image.blend(prev,b,q)
-            b.alpha_composite(Image.new('RGBA',(W,H),(255,226,160,int(110*math.sin(q*math.pi)))))
+            under=scene_frame(len(SC)-1,tt) if t<AV0+DROP+0.02 else None
+            b=drop_frame(t,under)
     else:
         b=bf; story_graphics(b,t); draw_hero(b,t)
     b.alpha_composite(vignette())

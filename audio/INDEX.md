@@ -208,6 +208,7 @@
 | `sfx/earshot/onc10v2/bell_*.wav` (earshot `mallet/glock`, роль `bell`, все высоты A4…E6) — «дзынь» в конце счётчика и на акцентах | onc10v2, sim10, gar10, bang10v2/v3 | `sfx/warm/counter_land_latch.wav` |
 | `sfx/earshot/onc10v2/pop_1…4.wav` (earshot `ui_pop/soft`, роль `pop`) — «поп» при появлении крупного текста и карточек | onc10v2, sim10, gar10, bang10v2/v3 | `sfx/warm/reveal_slide_thud_1…3.wav` |
 | `sfx/ui/pop1.wav`, `sfx/ui/pop2.wav`, `sfx/ui/ding1.wav`, `sfx/ui/ding2.wav`, `sfx/ui/fit_pop_lip_pop.wav` (тот же тип: чистый тон/синус) | старые ролики | то же |
+| `sfx/nuk10/count_tick.wav`, `sfx/nuk10/count_roll.wav`, `sfx/eif9/calc_beep.wav`, `sfx/ui/click1.wav`, `sfx/ui/logo1.wav`, `sfx/pos10/stealth_slide.wav`, `sfx/foley/coin_pickup.wav` — звучали «MIDI»/моно в l2m09 v1 (Markus, 2026-12-09) | l2m09 v1 | счётчик: `sfx/ui/picker_tick_1…3.wav` + `sfx/warm/counter_land_latch.wav`; остальное: `sfx/hq/*` |
 
 ## Тёплые слои (warm, с bang10v4)
 
@@ -219,6 +220,33 @@
 | `sfx/warm/reveal_slide_thud_1.wav` | 0.75 | появление крупного текста/карточки: бумажный слайд-въезд + мягкий низкий «тук», удар на 0,19 с (ставить на t−0,19) | bang10v4 | swipe/paper (LP 3,2 кГц) + fit/land.light/fingertip_book |
 | `sfx/warm/reveal_slide_thud_2.wav` | 0.75 | то же, тканевый слайд | bang10v4 | swipe/cloth (LP 3,8 кГц) + pro_tap/soft |
 | `sfx/warm/reveal_slide_thud_3.wav` | 0.75 | то же, бархатный слайд + глубже | bang10v4 | swipe/velvet (LP 3,8 кГц) + pro_pop_in/deep |
+
+## HQ SFX (ElevenLabs, с l2m09 v2, 2026-12-09)
+
+Сгенерированы после замечания Markus к l2m09 v1: короткие звуки звучали как MIDI/моно/низкое качество. Все 44,1 кГц, стерео, mp3 128k. Время пика указано там, где звук надо ставить заранее. Для счётчиков (цифры бегут) — только `sfx/ui/picker_tick_1…3.wav`, по одному тику на каждую 1/K значения, тики замедляются вместе с цифрами (см. `docs/projects/l2m09/b/mix.py`, `tick_wheel`), в конце `sfx/warm/counter_land_latch.wav`.
+
+| файл | длит., с | что это | ролики | источник | лицензия |
+|---|---|---|---|---|---|
+| `sfx/hq/impact_boom.mp3` | 2.04 | большой кинематографичный удар: суб-бас + панч + короткий металлический хвост (хук, заставки, «АНТАРАС») | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/counter_lock.mp3` | 1.04 | механическая трещотка (~8 щелчков), а не одиночный «клац»; для счётчиков лучше picker_tick | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/whoosh_fast.mp3` | 0.84 | короткий чистый свист слева направо, пик на 0,09 с (вспышки, резкие склейки; на простых склейках гейн ~0,14) | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/whoosh_soft.mp3` | 1.23 | мягкий воздушный свелл, пик на 0,43 с (растворения, сжатие в кольцо) | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/coins_drop.mp3` | 1.52 | горсть золотых монет падает на кучу, звонко (лут, «$11 000») | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/coins_pour.mp3` | 2.51 | монеты сыплются в сундук, нарастает к 1,3 с, длинный (2,5 с) | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/dragon_roar.mp3` | 3.03 | рёв дракона в пещере с гулом земли, пик 0,55 с | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/crowd_cheer.mp3` | 2.51 | толпа празднует: крики, свист, аплодисменты | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/stealth_shimmer.mp3` | 1.52 | заклинание невидимости: мягкий мерцающий свист с искрами | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/ui_tap.mp3` | 0.52 | должен был быть тихий тап, вышел тональный свип — **не использовать** | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/stamp.mp3` | 1.04 | тяжёлая печать по бумаге на столе, удар на 0,21–0,23 с (ставить на t−0,21) | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/gavel_x2.mp3` | 1.52 | судейский молоток, два удара, короткая комната | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/calc_taps.mp3` | 0.84 | три тапа по экрану телефона (0,13 / 0,40 / 0,63 с) | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/chair_drop.mp3` | 1.23 | человек падает в кожаное кресло: свист вниз, удар подушки на 0,40 с, скрип (ставить на t−0,40) | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/logo_reveal.mp3` | 1.52 | короткий логотип-ревил: шиммер + мягкий низкий удар | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/mouse_click.mp3` | 0.52 | сухой клик мыши (нажатие + отпускание) | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/sparkle.mp3` | 0.84 | лёгкий искристый твинкл; тональный, только тихо и редко | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/paper_swipe.mp3` | 0.63 | лист бумаги быстро проезжает по столу, пик 0,39 с | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/typing.mp3` | 1.04 | короткая очередь на механической клавиатуре; очень тихий файл (пик −21 dBFS), гейн ×2,5–3 | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
+| `sfx/hq/hit_short.mp3` | 0.63 | короткий плотный суб-удар; на телефоне почти не слышен, только как «вес» под другим звуком | l2m09 v2 | ElevenLabs SFX v3 (eleven_text_to_sound_v3, flow Ne6qgadhDPe5KAHCg2i2), промпт в `sfx/hq/_meta.json` | ElevenLabs — коммерческое использование по подписке |
 
 ## Не положено: Mixkit
 

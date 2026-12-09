@@ -25,7 +25,7 @@ SH={ # name: (src, start, dur, vf)
  'hg_chair':  (G+'vid_chair.mp4',0,6.0,HG),
  'hg_trace':  (G+'vid_trace.mp4',0,6.0,HG),
  'hg_court':  (G+'vid_court.mp4',0,6.0,HG),
- 'av9':       (G+'av.mp4',0,8.0,"scale=1080:-2:flags=lanczos"),
+ 'av9':       (G+'av2_C.mp4',0,8.0,"scale=1080:-2:flags=lanczos"),
 }
 only=sys.argv[1:]; meta={}
 for n,(f,a,d,vf) in SH.items():
@@ -37,3 +37,5 @@ for n,(f,a,d,vf) in SH.items():
     meta[n]=len(glob.glob(o+'/*.jpg')); print(n,meta[n])
 mp='shots/meta.json'; old=json.load(open(mp)) if os.path.exists(mp) else {}
 old.update(meta); json.dump(old,open(mp,'w'))
+if 'av9' in meta:   # v2: open eyes over the blink at the drop-in landing
+    subprocess.run(['python3','fixblink.py'],check=True)
