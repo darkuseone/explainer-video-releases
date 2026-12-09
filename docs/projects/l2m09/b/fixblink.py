@@ -1,9 +1,9 @@
-# l2m09 v2: the HeyGen CTA clip blinks on frames 3-6 and looks down on 7-8, exactly when the avatar lands after the drop-in.
-# Paste the open eyes of frame 1 (looking into the lens) into frames 2-8 (sub-pixel aligned by phase correlation, feathered mask).
+# l2m09 v3: the HeyGen CTA clip (old look, gaze-fixed av3_final.mp4) blinks on frames 2-5, exactly when the avatar lands after
+# the drop-in. Paste the open eyes of frame 1 into frames 2-5 (aligned by phase correlation, feathered mask).
 import numpy as np
 from PIL import Image, ImageFilter
-D="shots/av9/"; SRC=1; FIX=(2,3,4,5,6,7,8)
-X0,Y0,X1,Y1=380,545,700,665          # eye band (both eyes + brows' lower edge)
+D="shots/av9/"; SRC=1; FIX=(2,3,4,5)
+X0,Y0,X1,Y1=440,530,760,670          # eye band (both eyes + brows' lower edge)
 def arr(i): return np.asarray(Image.open(f'{D}f{i:04d}.jpg').convert('RGB')).astype(np.float32)
 def shift_of(a,b):
     ga=a[Y0-40:Y1+60,X0-40:X1+40].mean(2); gb=b[Y0-40:Y1+60,X0-40:X1+40].mean(2)
