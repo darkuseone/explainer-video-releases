@@ -316,7 +316,7 @@ def draw_captions(b,t):
     if hero_active(t): return
     for t0,t1,g in GROUPS:
         if not (t0<=t<t1): continue
-        y0=CAPY if t<SHR else 1300
+        y0=CAPY if t<AV0 else 1300
         out_p=(t-(t1-0.08))/0.08 if t>t1-0.08 else 0
         parts=[]
         for a,b_,s in g:
@@ -556,17 +556,21 @@ def drop_pose(t):
     dx=11*math.exp(-v*10)*math.sin(v*61+0.7)
     return dy, dx, 1.0+0.06*math.exp(-v*7)
 
+CIR_D=495                             # v4: avatar circle, +15% vs v3 (430)
+CIR_C=(540,690)
 def avatar_card(t):
-    """full-screen avatar frame with the amber edge shade and the bottom caption gradient"""
-    b=av_frame(t).convert('RGBA')
+    """v4: the end card itself (blurred bg, logos, avatar in the ring) with the amber edge shade; it drops in at AV0"""
+    b=end_bg().copy(); particles(b,t)
+    l2=l2_mark(440); mt=meta_logo(330); y=310
+    b.alpha_composite(l2,(int(290-l2.width/2),int(y-l2.height/2))); b.alpha_composite(mt,(int(805-mt.width/2),int(y-mt.height/2)))
+    b.alpha_composite(Image.new('RGBA',(5,130),GOLD+(170,)),(560,y-65))
+    avatar_circle(b,t,CIR_C[0],CIR_C[1],CIR_D,(595,640),720)
     b.alpha_composite(amber_edges())
     v=t-(AV0+DROP)
     if v>0:   # warm carry-over from the game grade right after the landing
         a=int(55*math.exp(-v*2.5))
         if a>2: b.alpha_composite(Image.new("RGBA",(W,H),(240,190,120,a)))
-    sh=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(sh)
-    for y in range(1000,H,8): d.rectangle((0,y,W,y+8),fill=(0,0,0,int(150*((y-1000)/(H-1000))**1.5)))
-    b.alpha_composite(sh); return b
+    return b
 
 def drop_frame(t,under):
     """avatar card falling onto the last game frame (under), then bounce + shake"""
@@ -607,26 +611,10 @@ def avatar_circle(b,t,cx,cy,d_,src_c,src_side,ring_a=1.0):
     b.paste(cr,(int(cx-d_/2),int(cy-d_/2)),circ_mask(d_))
 
 def end_frame(t):
-    if t<SHR:   # avatar full screen (lands at AV0+DROP)
-        if t<AV0+0.9: return None   # drop/bounce is composed in frame() over the game frame
-        return avatar_card(t)
-    q=eout((t-SHR)/0.5)
-    b=end_bg().copy(); particles(b,t)
-    # logos row
-    la=ease((t-SHR-0.1)/0.35)
-    if la>0:
-        l2=l2_mark(440); mt=meta_logo(330); y=310
-        b.alpha_composite(fade_in(l2,la),(int(290-l2.width/2),int(y-l2.height/2+lerp(-30,0,la))))
-        b.alpha_composite(fade_in(mt,la),(int(805-mt.width/2),int(y-mt.height/2+lerp(-30,0,la))))
-        L=Image.new('RGBA',(5,130),GOLD+(int(170*la),)); b.alpha_composite(L,(560,y-65))
-    # full frame fading out while the circle forms
-    if q<1:
-        fa=1-ease((t-SHR)/0.22)
-        if fa>0: b.alpha_composite(fade_in(avatar_card(t),fa))
-    d_=int(lerp(1100,430,q)); cx=540; cy=lerp(660,710,q)
-    avatar_circle(b,t,cx,cy,d_,(540,lerp(660,650,q)),lerp(1100,760,q),ring_a=q)
+    if t<AV0+0.9: return None   # drop/bounce is composed in frame() over the game frame
+    b=avatar_card(t)
     # name + link pill
-    tn=SHR+0.25
+    tn=AV0+DROP+0.35
     if t>=tn:
         p=eout((t-tn)/0.3); L=name_img(); b.alpha_composite(fade_in(L,p),(int(W/2-L.width/2),int(1005-L.height/2+lerp(30,0,p))))
     tl=SHR+0.35

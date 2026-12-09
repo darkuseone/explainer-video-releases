@@ -90,10 +90,10 @@ tick_wheel(w(140)-0.05,0.5,16)                                          # 2 000 
 C+=[(w(140)+0.5,SX+'warm/counter_land_latch.wav',0.4,0.0)]
 C+=[(w(146)-0.04,SX+'impact/n02b_sticker_slap.mp3',0.33,0.1)]
 C+=[(w(154)-0.04+0.09-0.21,HQ+'stamp.mp3',0.5,0.0),(w(154)-0.04+0.09,HQ+'hit_short.mp3',0.5,0.0)]
-# ending: avatar card drops from the top into the chair -> shrink to the ring -> link click
+# ending (v4): end card with the avatar in the ring drops from the top -> name -> link click
 LAND=AV0+DROP
 C+=[(AV0+0.2-0.09,HQ+'whoosh_fast.mp3',0.4,0.0),(LAND-0.40,HQ+'chair_drop.mp3',0.6,0.0),(LAND,HQ+'hit_short.mp3',0.5,0.0),
-    (SHR+0.23-0.43,HQ+'whoosh_soft.mp3',0.38,0.0),(SHR+0.12,HQ+'logo_reveal.mp3',0.22,0.0),
+    (LAND+0.02,HQ+'logo_reveal.mp3',0.2,0.0),(LAND+0.35+0.1-0.19,SX+'warm/reveal_slide_thud_1.wav',0.24,0.0),   # v4: card lands, name
     (SHR+0.35+0.1-0.19,SX+'warm/reveal_slide_thud_2.wav',0.26,0.0),
     (TCLK,HQ+'mouse_click.mp3',0.75,0.2),(TCLK+0.04,HQ+'sparkle.mp3',0.16,0.2)]
 for e in C:

@@ -1,4 +1,4 @@
-# l2m09 v3: the HeyGen CTA clip (old look, gaze-fixed av3_final.mp4) blinks on frames 2-5, exactly when the avatar lands after
+# l2m09 v4: the HeyGen CTA clip (old look, gaze-fixed av4_final.mp4) blinks on frames 2-5, exactly when the avatar lands after
 # the drop-in. Paste the open eyes of frame 1 into frames 2-5 (aligned by phase correlation, feathered mask).
 import numpy as np
 from PIL import Image, ImageFilter
