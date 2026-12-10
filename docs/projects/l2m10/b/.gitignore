@@ -5,3 +5,5 @@ mix_pre.wav
 mix.wav
 build.log
 chk/
+seg/
+phone_raw/

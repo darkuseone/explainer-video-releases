@@ -29,7 +29,7 @@ def put(bus,x,t,g=1.0,pan=0.0,dur=None):
 def arms(x): x=x[np.abs(x)>1e-3]; return np.sqrt(np.mean(x**2))
 vo=np.zeros((N,2),np.float32); mu=np.zeros((N,2),np.float32); fx=np.zeros((N,2),np.float32)
 st=rd(B+'../v/story.wav'); put(vo,st,r.OFF)
-put(vo,rd(B+'../../l2m09/v/cta.wav'),r.CTA0)    # CTA reused from l2m09: «А поиграть в настоящую мобильную Lineage 2 можно по ссылке в шапке профиля»
+put(vo,rd(B+'../v/cta3.wav'),r.CTA0)            # v2 CTA: «…и мы получим бонусы вдвоём»: «А поиграть в настоящую мобильную Lineage 2 можно по ссылке в шапке профиля»
 # music: 0..40 s, then jump back exactly 8 bars (124 BPM) and play on; 60 ms crossfade at the seam
 m=rd(MUS); BAR=4*60/124; a=int(40.0*SR); j=int((40.0-8*BAR)*SR); xf=int(0.06*SR); ramp=np.linspace(0,1,xf)[:,None]
 tail=m[j:].copy(); seam=m[a:a+xf]*(1-ramp)+tail[:xf]*ramp
@@ -99,11 +99,14 @@ t9=w(153)-0.04
 C+=[(t9-0.095,HQ+'impact_boom.mp3',0.5,0.0),(t9,HQ+'hit_short.mp3',0.55,0.0)]
 tick_wheel(t9,0.8,22)
 C+=[(t9+0.82,SX+'warm/counter_land_latch.wav',0.42,0.0)]
-# ending (v4): end card with the avatar in the ring drops from the top -> name -> link click
+# ending (v5): card with logos + avatar drops from the top -> link pill -> phone capture rises -> title + badges -> link click
 LAND=AV0+DROP
 C+=[(AV0+0.2-0.09,HQ+'whoosh_fast.mp3',0.4,0.0),(LAND-0.40,HQ+'chair_drop.mp3',0.6,0.0),(LAND,HQ+'hit_short.mp3',0.5,0.0),
-    (LAND+0.02,HQ+'logo_reveal.mp3',0.2,0.0),(LAND+0.35+0.1-0.19,SX+'warm/reveal_slide_thud_1.wav',0.24,0.0),   # v4: card lands, name
-    (SHR+0.35+0.1-0.19,SX+'warm/reveal_slide_thud_2.wav',0.26,0.0),
+    (LAND+0.02,HQ+'logo_reveal.mp3',0.2,0.0),
+    (r.TPH-0.43+0.2,HQ+'whoosh_soft.mp3',0.32,0.0),                                  # phone capture rises in
+    (r.TLNK+0.1-0.19,SX+'warm/reveal_slide_thud_1.wav',0.26,0.0),                     # link pill
+    (r.TPH+0.35+0.1-0.19,SX+'warm/reveal_slide_thud_2.wav',0.22,0.0),                 # «МОБИЛЬНАЯ LINEAGE 2»
+    (r.TPH+0.55+0.1-0.19,SX+'warm/reveal_slide_thud_3.wav',0.18,-0.2),(r.TPH+0.67+0.1-0.19,SX+'warm/reveal_slide_thud_1.wav',0.18,0.2),
     (TCLK,HQ+'mouse_click.mp3',0.75,0.2),(TCLK+0.04,HQ+'sparkle.mp3',0.16,0.2)]
 for e in C:
     t,p,g,pan=e[:4]; put(fx,rd(p),t,g,pan,e[4] if len(e)>4 else None)

@@ -1,6 +1,8 @@
 # l2m10 renderer: «20 000 часов и иск к NCsoft» (Smallwood v. NCsoft, Hawaii 2009-2011). 1080x1920, 25 fps.
 # Engine, captions and the whole end card (avatar circle drop, link click) are taken unchanged from l2m09/b/r.py;
-# the CTA voice, avatar clip (l2m09 shots/av9) and words_cta.json are reused from l2m09 (no new HeyGen generation).
+# End card v5 (l2m10 v2): new CTA «…и мы получим бонусы вдвоём» (v/cta3.wav, words_cta3.json), new calm HeyGen avatar (shots/av10),
+# layout A: logos -> avatar circle -> link pill (clicked) -> Markus's own phone capture of mobile Lineage 2 (shots/phone, phone_prep.py)
+# -> «МОБИЛЬНАЯ LINEAGE 2» + iOS / Android. No name, no disclaimer, no captions on the end card.
 # Story graphics: hours counter, account cards + BAN stamps, court order quotes, NCsoft mail, 8 counts struck by the ruling.
 # usage: python3 r.py <f0> <f1> <out.mkv>   or   python3 r.py still <t> <out.png>
 import math, random, json, sys, os, subprocess, functools
@@ -20,15 +22,18 @@ WY,WH=470,608                 # 16:9 window
 CAPY=1232                     # caption centre (social UI starts ~1500)
 
 WD=json.load(open(B+'../v/words_chk.json'))
-WC=json.load(open(B+'../../l2m09/v/words_cta.json'))   # CTA reused from l2m09
+WC=json.load(open(B+'../v/words_cta3.json'))           # v2 CTA: «А поиграть в мобильную линейку можно по ссылке в шапке профиля, и мы получим бонусы вдвоём»
 def w(i): return WD[i][0]+OFF
 def c(i): return WD[i][0]+OFF-0.08      # cut point just before word i
 AV0=round(WD[-1][1]+OFF+0.08,2)       # game ends -> avatar card drops in from the top (v2)
 DROP=0.30                             # fall time, lands at AV0+DROP with a bounce + shake
 CTA0=AV0+DROP+0.04                    # CTA speech starts right after the landing
 AVS=CTA0-0.15                         # HeyGen clip start (its audio has a 0.15 s lead)
-SHR=CTA0+2.30                         # avatar shrinks into the end card ("можно...")
-TCLK=CTA0+3.08                        # click on the link ("ссылке")
+TLNK=AV0+DROP+0.35                    # link pill pops in under the avatar
+SHR=TLNK-0.35                         # (mix: pill pop sound = SHR+0.35)
+TCLK=CTA0+[x[0] for x in WC if x[2].lower().startswith('ссылк')][0]   # click on the link ("ссылке")
+TPH=CTA0+[x[0] for x in WC if x[2].lower().startswith('мобил')][0]-0.12   # phone capture rises in on «мобильную»
+PH_SRC=1.2                            # start offset inside the phone clip (s)
 TOT=round(CTA0+WC[-1][1]+1.0,2)       # ~1 s hold after the last word so the end card can be read
 AMB=(38,26,12)                        # dark amber of the last game shots (epic_h, gold grade) for the edge shade
 META={}
@@ -649,7 +654,7 @@ def l2_mark(wd):
     s=wd/out.width; return out.resize((wd,int(out.height*s)),Image.LANCZOS)
 @functools.lru_cache(None)
 def end_bg():
-    im=load('av9',1)
+    im=load('av10',1)
     g=ImageEnhance.Brightness(im).enhance(0.32)
     bg=cover(g,W//8,H//8,z=1.4).filter(ImageFilter.GaussianBlur(3)).resize((W,H),Image.BICUBIC)
     a=np.asarray(bg).astype(np.float32)
@@ -688,10 +693,10 @@ def circ_mask(d_):
     m=Image.new('L',(d_*3,d_*3),0); ImageDraw.Draw(m).ellipse((0,0,d_*3-1,d_*3-1),fill=255); return m.resize((d_,d_),Image.LANCZOS)
 
 def av_frame(t):
-    i=int(math.floor((t-AVS)*FPS+1e-6))+1; n=META.get('av9',113)
+    i=int(math.floor((t-AVS)*FPS+1e-6))+1; n=META.get('av10',140)
     if i>n:   # idle tail: slow ping-pong over the last 6 silent frames instead of a frozen face
         k=(i-n)//2; per=10; k%=per; i=n-(k if k<=5 else per-k)
-    return load('av9',max(1,i))
+    return load('av10',max(1,i))
 
 @functools.lru_cache(None)
 def amber_edges():
@@ -710,15 +715,17 @@ def drop_pose(t):
     dx=11*math.exp(-v*10)*math.sin(v*61+0.7)
     return dy, dx, 1.0+0.06*math.exp(-v*7)
 
-CIR_D=495                             # v4: avatar circle, +15% vs v3 (430)
-CIR_C=(540,690)
+CIR_D=360                             # v5 layout A: smaller circle, phone capture below
+CIR_C=(540,455)
 def avatar_card(t):
     """v4: the end card itself (blurred bg, logos, avatar in the ring) with the amber edge shade; it drops in at AV0"""
     b=end_bg().copy(); particles(b,t)
-    l2=l2_mark(440); mt=meta_logo(330); y=310
-    b.alpha_composite(l2,(int(290-l2.width/2),int(y-l2.height/2))); b.alpha_composite(mt,(int(805-mt.width/2),int(y-mt.height/2)))
-    b.alpha_composite(Image.new('RGBA',(5,130),GOLD+(170,)),(560,y-65))
-    avatar_circle(b,t,CIR_C[0],CIR_C[1],CIR_D,(595,640),720)
+    l2=l2_mark(400); mt=meta_logo(300); y=170; gap=40
+    x=W/2-(l2.width+gap*2+5+mt.width)/2
+    b.alpha_composite(l2,(int(x),int(y-l2.height/2))); x+=l2.width+gap
+    b.alpha_composite(Image.new('RGBA',(5,118),GOLD+(170,)),(int(x),y-59)); x+=5+gap
+    b.alpha_composite(mt,(int(x),int(y-mt.height/2)))
+    avatar_circle(b,t,CIR_C[0],CIR_C[1],CIR_D,(628,655),700)
     b.alpha_composite(amber_edges())
     v=t-(AV0+DROP)
     if v>0:   # warm carry-over from the game grade right after the landing
@@ -728,7 +735,7 @@ def avatar_card(t):
 
 def drop_frame(t,under):
     """avatar card falling onto the last game frame (under), then bounce + shake"""
-    dy,dx,s=drop_pose(t); card=avatar_card(t)
+    dy,dx,s=drop_pose(t); card=avatar_card(t); end_overlays(card,t)
     if s!=1.0:
         cw,ch=int(W*s),int(H*s); card=card.resize((cw,ch),Image.BILINEAR)
     else: cw,ch=W,H
@@ -764,24 +771,58 @@ def avatar_circle(b,t,cx,cy,d_,src_c,src_side,ring_a=1.0):
         b.alpha_composite(g,(int(cx-g.width/2),int(cy-g.height/2)))
     b.paste(cr,(int(cx-d_/2),int(cy-d_/2)),circ_mask(d_))
 
+@functools.lru_cache(None)
+def phone_mask():
+    """feathered alpha for the 1080x700 phone insert: soft top/bottom into the end-card background, light side fade"""
+    ph,pw=700,1080; yy,xx=np.mgrid[0:ph,0:pw].astype(np.float32)
+    ey=np.clip(np.minimum(yy,ph-1-yy)/110,0,1); ex=np.clip(np.minimum(xx,pw-1-xx)/26,0,1)
+    m=ey*ex; m=m*m*(3-2*m); return Image.fromarray((m*255).astype(np.uint8))
+def phone_insert(b,t,cy=1140):
+    if t<TPH: return
+    u=t-TPH; n=META.get('phone',231)
+    i=min(n,max(1,int(math.floor((PH_SRC+u)*FPS))+1))
+    im=load('phone',i).convert('RGBA'); im.putalpha(phone_mask())
+    p=eout(u/0.35); a=min(1,u/0.25)
+    L=scaled(im,lerp(0.92,1.0,p))
+    b.alpha_composite(fade_in(L,a),(int(W/2-L.width/2),int(cy-L.height/2+lerp(70,0,p))))
+@functools.lru_cache(None)
+def mob_title():
+    L,_=text_layer('МОБИЛЬНАЯ LINEAGE 2',UNB(60,900),(255,255,255,255)); return L
+@functools.lru_cache(None)
+def badge(s):
+    f=INTB(44,700); wd=int(f.getlength(s)+70); hh=76
+    P=Image.new('RGBA',(wd+40,hh+40),(0,0,0,0)); d=ImageDraw.Draw(P)
+    d.rounded_rectangle((20,20,20+wd,20+hh),radius=hh//2,fill=(16,12,9,225),outline=GOLD+(255,),width=3)
+    d.text((20+wd/2,20+hh/2),s,font=f,fill=CREAM+(255,),anchor='mm'); return P
 def end_frame(t):
     if t<AV0+0.9: return None   # drop/bounce is composed in frame() over the game frame
-    b=avatar_card(t)
-    # name + link pill
-    tn=AV0+DROP+0.35
-    if t>=tn:
-        p=eout((t-tn)/0.3); L=name_img(); b.alpha_composite(fade_in(L,p),(int(W/2-L.width/2),int(1005-L.height/2+lerp(30,0,p))))
-    tl=SHR+0.35
-    if t>=tl:
-        p=back((t-tl)/0.3); lit=t>=TCLK
-        P=link_img(lit); s=lerp(0.7,1.0,p)*(0.95 if TCLK<=t<TCLK+0.1 else 1.0)
-        P=scaled(P,s); a=min(1,(t-tl)/0.15)
-        b.alpha_composite(fade_in(P,a),(int(W/2-P.width/2),int(1135-P.height/2)))
-        # cursor travels in and clicks
-        lx,ly=W/2+150,1150
-        tc=SHR+0.45
+    b=avatar_card(t); end_overlays(b,t); return b
+def end_overlays(b,t):
+    """v5: everything that appears after the landing (phone, title, badges, link + click); also drawn on the bouncing card"""
+    phone_insert(b,t)
+    # «МОБИЛЬНАЯ LINEAGE 2» + iOS / Android badges
+    tt=TPH+0.35
+    if t>=tt:
+        p=eout((t-tt)/0.3); L=gold_fill(mob_title(),t,phase=0.2)
+        b.alpha_composite(fade_in(L,p),(int(W/2-L.width/2),int(1478-L.height/2+lerp(24,0,p))))
+    bx=[badge('iOS'),badge('Android')]; gap=-16; tw=sum(x.width for x in bx)+gap; x=W/2-tw/2
+    for k,P in enumerate(bx):
+        tb=TPH+0.55+k*0.12
+        if t>=tb:
+            p=back((t-tb)/0.3); Ps=scaled(P,lerp(0.6,1.0,p))
+            b.alpha_composite(fade_in(Ps,min(1,(t-tb)/0.12)),(int(x+P.width/2-Ps.width/2),int(1575-Ps.height/2)))
+        x+=P.width+gap
+    # link pill under the avatar + click
+    LY=745
+    if t>=TLNK:
+        p=back((t-TLNK)/0.3); lit=t>=TCLK
+        P=link_img(lit); s=lerp(0.6,0.9,p)*(0.95 if TCLK<=t<TCLK+0.1 else 1.0)
+        P=scaled(P,s); a=min(1,(t-TLNK)/0.15)
+        b.alpha_composite(fade_in(P,a),(int(W/2-P.width/2),int(LY-P.height/2)))
+        lx,ly=W/2+140,LY+14
+        tc=TCLK-0.75
         if t>=tc:
-            q2=eout((t-tc)/(TCLK-tc)); cx_=lerp(960,lx,q2); cy_=lerp(1520,ly,q2)
+            q2=eout((t-tc)/0.75); cx_=lerp(990,lx,q2); cy_=lerp(1180,ly,q2)
             if t>=TCLK:
                 rr=t-TCLK
                 for k_ in range(3):
@@ -792,9 +833,8 @@ def end_frame(t):
             dd.polygon([(4,4),(4,62),(18,48),(30,74),(40,70),(28,44),(48,44)],fill=(255,255,255,255),outline=(0,0,0,255),width=3)
             s_=0.82 if TCLK<=t<TCLK+0.12 else 1.0
             b.alpha_composite(scaled(cur,s_),(int(cx_-4),int(cy_-4)))
-    if t>=SHR+0.6:
-        dsc=disclaimer(); b.alpha_composite(fade_in(dsc,min(1,(t-SHR-0.6)/0.3)),(W//2-dsc.width//2,1430))
-    return b
+    return
+
 
 # ---------- frame ----------
 @functools.lru_cache(None)
@@ -813,7 +853,7 @@ def frame(t):
     else:
         b=bf; story_graphics(b,t); draw_hero(b,t)
     b.alpha_composite(vignette())
-    draw_captions(b,t)
+    if t<AV0: draw_captions(b,t)   # v5: no captions on the end card
     rgb=b.convert('RGB')
     if t>TOT-0.25:
         rgb=Image.blend(rgb,Image.new('RGB',(W,H),(0,0,0)),ease((t-(TOT-0.25))/0.25))
