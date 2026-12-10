@@ -1,5 +1,11 @@
 # Sci-pop gold standard (Markus Brown) — 2026-12-09
 
+> ## ⭐ №1 ИДЕАЛЬНЫЙ РЕФЕРЕНС: egov16b «Эговирусы» (2026-12-10)
+> Markus: «Всё вообще на высшем уровне… Запомни вот этот pipeline, чтобы делать такие ролики хорошие всегда.»
+> **Полное описание пайплайна: [`docs/scipop-ideal-reference-egov16b.md`](scipop-ideal-reference-egov16b.md)** (почему работает, шаги от темы до релиза, визуальные компоненты с таймингами, реальный футаж + нарисованная инфографика, SFX/музыка, обложка, QA, пути кода).
+> Релиз: https://github.com/darkuseone/explainer-video-releases/releases/tag/egov16b · сборка `/workspace/scipop/egovirus/b/` · код в репо `builds/egov16b/`.
+> Все будущие sci-pop ролики делать по этому пайплайну. Открытый вопрос: зерно (см. раздел 9 там) — Markus решит после публикации.
+
 Стиль **всех** научпоп / громких новостей / космос / AI / медицина роликов канала «Marcus Brown», **кроме** Lineage 2 / L2Meta (у них отдельный пайплайн).
 
 Источник: 18 любимых Instagram Reels Маркуса (короткие коды ниже) + локальные сборки и `docs/projects/*` в `darkuseone/explainer-video-releases`. L2 игнорируем.
