@@ -3,11 +3,15 @@
 import json, numpy as np
 from scipy.io import wavfile
 sr,x=wavfile.read('raw.wav'); x=x.astype(np.float32)/32768
+# v2 repair: the take swallows the ending of «пла́тной» (‑ной ~20 dB below «плат»), lift it so it is heard after the tempo change
+for t0_,t1_,g_ in ((49.935,50.105,9.0),):
+    i0,i1=int(t0_*sr),int(t1_*sr); r_=int(0.015*sr); env=np.ones(i1-i0,np.float32)*10**(g_/20)
+    env[:r_]=np.linspace(1,env[r_],r_); env[-r_:]=np.linspace(env[-r_-1],1,r_); x[i0:i1]*=env
 T=float(__import__('os').environ.get('T','1.22')); C=0.08; M=0.13; P=0.22; PAR=0.30; BIG=0.38; END=__import__('json').load(open('words_raw.json'))[-1][1]+0.35
 W=[w for w in json.load(open('words_raw.json')) if w[1]<=END]
-# pause after word index (final length before tempo): BIG after the hook, PAR between paragraphs, P sentence, M short beat
-IDX={10:P,12:M,16:BIG,17:C,19:P,21:C,27:PAR,32:M,40:PAR,41:M,45:M,50:C,55:PAR,56:M,63:P,64:C,67:C,68:M,71:PAR,77:PAR,
-     89:PAR,93:P,96:M,97:M,101:C,104:PAR,106:M,108:P,112:PAR,117:M,118:M,124:P,125:M,126:M,128:PAR,137:PAR,139:M}
+# pause after word index (final length before tempo): PAR between paragraphs, P sentence, M short beat
+IDX={0:C,2:P,6:C,12:PAR,17:M,25:PAR,26:M,30:M,35:C,40:PAR,41:M,48:P,49:C,52:C,53:M,56:PAR,62:PAR,73:PAR,77:P,79:M,84:C,87:PAR,
+     89:M,91:P,95:PAR,100:M,107:P,108:M,111:PAR,120:PAR,122:M}   # v2 (2026-12-13): no hook, story starts with «Корея»
 def cls(i):
     if i in IDX: return IDX[i]
     t=W[i][2]

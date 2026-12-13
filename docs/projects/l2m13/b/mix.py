@@ -1,4 +1,4 @@
-# l2m13 mix: same chain as l2m10–l2m12 (story voice = ElevenLabs v4 Markus's voice clone, CTA v3 reused from l2m10/v/cta3.wav,
+# l2m13 mix (v2: no hook line, opens on Korea): same chain as l2m10–l2m12 (story voice = ElevenLabs v4 Markus's voice clone, CTA v3 reused from l2m10/v/cta3.wav,
 # same dark cinematic bed looped by whole bars and ducked ~-19 dB under the voice). SFX only from audio/sfx/hq, sfx/warm, the iPhone-picker ticks
 # (sfx/ui/picker_tick_*) and a few ElevenLabs ambient/ui files (neon buzz, digital glitch); banned sounds from audio/INDEX.md are not used.
 import json, subprocess, numpy as np, os
@@ -58,9 +58,8 @@ def swipe(t,g=0.32,pan=0.0): C.append((t-0.2,HQ+'paper_swipe.mp3',g,pan))
 def boom(t,g=0.55,gh=0.6): C.extend([(t-0.095,HQ+'impact_boom.mp3',g,0.0),(t,HQ+'hit_short.mp3',gh,0.0)])
 FO=SX+'foley/'; AMB_=SX+'ambient/'
 H_=r.HERO
-# hook: the press spews coins -> LINEAGE 2 title -> coins start raining on «печатать»
-C.append((0.0,HQ+'coins_pour.mp3',0.2,0.0,2.4))
-boom(H_[0][0],0.45,0.5); C.append((w(9)-0.1,HQ+'coins_drop.mp3',0.36,0.15)); C.append((w(9)+0.5,HQ+'coins_drop.mp3',0.26,-0.2))
+# opening: КОРЕЯ title (boom) -> «СЕНТЯБРЬ 2003» stamp
+boom(H_[0][0]+0.02,0.45,0.5); stamp(H_[0][3][1],0.55,0.45)
 # transitions: flash = fast whoosh peaking on the cut, dissolve = soft swell, plain cut = barely-there air (alternating pan)
 for k_,(t0,t1,shot,mode,o) in enumerate(SC):
     if k_==0: continue
@@ -72,39 +71,39 @@ def count(h,K,g=0.42,boom_=True):
     t0,t1,kind,pl=h; D=pl[2]
     if boom_: boom(t0,0.45,0.5)
     tick_wheel(t0,D,K,g=g); C.append((t0+D+0.02,SX+'warm/counter_land_latch.wav',0.42,0.0))
-count(H_[1],30)                                                                       # 1 000 000 000 000 (rumour)
-for i,p in ((17,-0.1),(28,0.1),(34,-0.1),(81,0.1),(114,-0.1),(131,0.1)): C.append((w(i)-0.04,SLAP,0.34,p))   # handwritten notes
-C.append((c(17)+0.05,AMB_+'s03_neon_buzz.mp3',0.12,0.0,c(20)-c(17)))                 # Seoul neon
-C.append((c(20)+0.15,HQ+'typing.mp3',0.4,0.2,1.2)); thud(w(20)-0.04,1,0.3)           # PC bang, ОТКРЫТАЯ БЕТА
-count(H_[2],22,boom_=False); C.append((H_[2][0]-0.09,HQ+'whoosh_fast.mp3',0.3,0.0))  # до 100 000
-thud(w(31)-0.04,2,0.32); C.append((w(31)-0.02,HQ+'logo_reveal.mp3',0.14,0.0))       # ОБНОВЛЕНИЕ Prelude
-C.append((c(33)+0.1,HQ+'typing.mp3',0.4,-0.2,1.0))                                    # forum
-thud(w(37)-0.04,3,0.3); thud(w(38)-0.05,1,0.26,-0.1); thud(w(39)+0.15,2,0.26,0.1)   # ФОРУМ rows
-stamp(w(41)-0.04,0.55,0.45); C.append((c(41)+0.05,HQ+'stealth_shimmer.mp3',0.22,0.0))   # БАГ №1 + ghost sword
-thud(w(47)-0.04,3,0.3)                                                                # trade window
-tc=w(49)-0.06; C.append((tc-0.1,HQ+'stealth_shimmer.mp3',0.3,-0.2)); C.append((tc+0.45,HQ+'hit_short.mp3',0.35,0.3)); C.append((tc+0.45,HQ+'sparkle.mp3',0.1,0.3))   # copy flies over
-C.append((w(53)-0.06,HQ+'logo_reveal.mp3',0.16,-0.2))                                 # original glows
-thud(w(55)-0.02,1,0.34); C.append((w(55),HQ+'coins_drop.mp3',0.26,0.0))               # ×2
-stamp(w(57)-0.04,0.55,0.45); thud(w(59)-0.04,2,0.28)                                  # БАГ №2, shop panel
-C.append((w(59),SX+'ui/RfX9NkwHXVNvcQqj2BQv.mp3',0.16,0.0,c(66)-w(59)))               # glitching prices
-stamp(w(64)-0.04,0.55,0.45)                                                           # ОШИБКА В ЦЕНЕ
-thud(w(66)-0.04,1,0.3); thud(w(67)-0.04,3,0.3); C.append((w(67)-0.06,HQ+'stealth_shimmer.mp3',0.24,0.1))   # КУПИЛ, КРИСТАЛЛЫ
-thud(w(70)-0.04,2,0.3); C.append((w(70)-0.02,HQ+'coins_drop.mp3',0.3,-0.1))           # ПРОДАЛ
-C.append((w(71)-0.04-0.43+0.2,HQ+'whoosh_soft.mp3',0.3,0.3))                          # loop arrow
-ta=w(72)-0.06; tick_wheel(ta,0.6,16,g=0.38,g_last=0.38); C.append((ta,HQ+'coins_pour.mp3',0.22,0.0,c(74)-ta+0.1))   # adena counter
-stamp(w(79)-0.04,0.6,0.55); C.append((w(79)-0.04-0.095,HQ+'impact_boom.mp3',0.35,0.0))   # ХАОС
-C.append((c(81)+0.05,AMB_+'s03_neon_buzz.mp3',0.16,0.0,c(86)-c(81)))                 # emergency light
-C.append((w(83)-0.1,HQ+'typing.mp3',0.45,0.15,1.0)); thud(w(83)-0.04,2,0.32)          # ЭКСТРЕННЫЙ ПАТЧ
-C.append((c(86)-0.095,HQ+'impact_boom.mp3',0.4,0.0)); boom(H_[3][0],0.4,0.5)          # hammer + ВСЕГО 12
-C.append((c(91)+0.05,HQ+'crowd_cheer.mp3',0.12,0.0,c(95)-c(91))); thud(w(92)-0.04,1,0.32)   # ОТКАТИТЕ СЕРВЕРА!
-thud(w(96)-0.04,3,0.3); thud(w(98)-0.05,1,0.26,-0.1); thud(w(102)-0.05,2,0.26,0.1)  # ОТВЕТ NCSOFT
-stamp(w(103)-0.04,0.6,0.5)                                                            # ОТКАЗ
-boom(H_[4][0],0.45,0.5)                                                               # < 7 ДНЕЙ
-thud(w(110)-0.04,1,0.28)                                                              # «Оплатить подписку?»
-thud(w(117)-0.04,2,0.32)                                                              # ПЛАТНЫЙ ЗАПУСК
-count(H_[5],22,boom_=False); C.append((H_[5][0]-0.09,HQ+'whoosh_fast.mp3',0.3,0.0))  # 29 700 вон
-count(H_[6],24,boom_=False); C.append((H_[6][0]-0.09,HQ+'whoosh_fast.mp3',0.3,0.0))  # 90 000
-count(H_[7],28); C.append((H_[7][0]+0.1,HQ+'coins_drop.mp3',0.3,0.15)); C.append((H_[7][0]+0.7,HQ+'coins_drop.mp3',0.22,-0.15))   # $47 000 000
+for i,p in ((13,0.1),(19,-0.1),(64,0.1),(98,-0.1),(115,0.1)): C.append((w(i)-0.04,SLAP,0.34,p))   # handwritten notes
+C.append((0.0,AMB_+'s03_neon_buzz.mp3',0.12,0.0,c(3)-c(0)))                       # Seoul neon
+C.append((c(5)+0.05,HQ+'typing.mp3',0.4,0.2,0.9)); thud(w(3)-0.04,1,0.3)           # PC bang, ОТКРЫТАЯ БЕТА
+C.append((c(7)+0.05,SX+'ui/RfX9NkwHXVNvcQqj2BQv.mp3',0.12,0.0,c(13)-c(7)))           # overloaded server list blinking
+count(H_[1],22,boom_=False); C.append((H_[1][0]-0.09,HQ+'whoosh_fast.mp3',0.3,0.0))  # до 100 000
+thud(w(16)-0.04,2,0.32); C.append((w(16)-0.02,HQ+'logo_reveal.mp3',0.14,0.0))       # ОБНОВЛЕНИЕ Prelude
+C.append((c(18)+0.1,HQ+'typing.mp3',0.4,-0.2,1.0))                                    # forum
+thud(w(22)-0.04,3,0.3); thud(w(23)-0.05,1,0.26,-0.1); thud(w(24)+0.15,2,0.26,0.1)   # ФОРУМ rows
+stamp(w(26)-0.04,0.55,0.45); C.append((c(26)+0.05,HQ+'stealth_shimmer.mp3',0.22,0.0))   # БАГ №1 + ghost sword
+thud(w(31)-0.04,3,0.3)                                                                # trade window
+tc=w(33)-0.06; C.append((tc-0.1,HQ+'stealth_shimmer.mp3',0.3,-0.2)); C.append((tc+0.45,HQ+'hit_short.mp3',0.35,0.3)); C.append((tc+0.45,HQ+'sparkle.mp3',0.1,0.3))   # copy flies over
+C.append((w(37)-0.06,HQ+'logo_reveal.mp3',0.16,-0.2))                                 # original glows
+thud(w(39)-0.02,1,0.34); C.append((w(39),HQ+'coins_drop.mp3',0.26,0.0))               # ×2
+stamp(w(41)-0.04,0.55,0.45); thud(w(42)-0.04,2,0.28)                                  # БАГ №2, shop panel
+C.append((w(42),SX+'ui/RfX9NkwHXVNvcQqj2BQv.mp3',0.16,0.0,c(49)-w(42)))               # glitching prices
+stamp(w(47)-0.04,0.55,0.45)                                                           # ОШИБКА В ЦЕНЕ
+thud(w(49)-0.04,1,0.3); thud(w(50)-0.04,3,0.3); C.append((w(50)-0.06,HQ+'stealth_shimmer.mp3',0.24,0.1))   # КУПИЛ, КРИСТАЛЛЫ
+thud(w(53)-0.04,2,0.3); C.append((w(53)-0.02,HQ+'coins_drop.mp3',0.3,-0.1))           # ПРОДАЛ
+C.append((w(54)-0.04-0.43+0.2,HQ+'whoosh_soft.mp3',0.3,0.3))                          # loop arrow
+ta=w(55)-0.06; tick_wheel(ta,0.6,16,g=0.38,g_last=0.38); C.append((ta,HQ+'coins_pour.mp3',0.22,0.0,c(57)-ta+0.1))   # adena counter
+stamp(w(62)-0.04,0.6,0.55); C.append((w(62)-0.04-0.095,HQ+'impact_boom.mp3',0.35,0.0))   # ХАОС
+C.append((c(64)+0.05,AMB_+'s03_neon_buzz.mp3',0.16,0.0,c(69)-c(64)))                 # emergency light
+C.append((w(66)-0.1,HQ+'typing.mp3',0.45,0.15,1.0)); thud(w(66)-0.04,2,0.32)          # ЭКСТРЕННЫЙ ПАТЧ
+C.append((c(69)-0.095,HQ+'impact_boom.mp3',0.4,0.0)); boom(H_[2][0],0.4,0.5)          # hammer + ВСЕГО 12
+C.append((c(74)+0.05,HQ+'crowd_cheer.mp3',0.12,0.0,c(78)-c(74))); thud(w(75)-0.04,1,0.32)   # ОТКАТИТЕ СЕРВЕРА!
+thud(w(80)-0.04,3,0.3); thud(w(82)-0.05,1,0.26,-0.1); thud(w(86)-0.05,2,0.26,0.1)  # ОТВЕТ NCSOFT
+stamp(w(87)-0.04,0.6,0.5)                                                            # ОТКАЗ
+boom(H_[3][0],0.45,0.5)                                                               # < 7 ДНЕЙ
+thud(w(94)-0.04,1,0.28)                                                              # «Оплатить подписку?»
+thud(w(101)-0.04,2,0.32)                                                              # ПЛАТНЫЙ ЗАПУСК
+count(H_[4],22,boom_=False); C.append((H_[4][0]-0.09,HQ+'whoosh_fast.mp3',0.3,0.0))  # 29 700 вон
+count(H_[5],24,boom_=False); C.append((H_[5][0]-0.09,HQ+'whoosh_fast.mp3',0.3,0.0))  # 90 000
+count(H_[6],28); C.append((H_[6][0]+0.1,HQ+'coins_drop.mp3',0.3,0.15)); C.append((H_[6][0]+0.7,HQ+'coins_drop.mp3',0.22,-0.15))   # $47 000 000
 # ending (v5): card with logos + avatar drops from the top -> link pill -> phone capture rises -> title + badges -> link click
 LAND=AV0+DROP
 C+=[(AV0+0.2-0.09,HQ+'whoosh_fast.mp3',0.4,0.0),(LAND-0.40,HQ+'chair_drop.mp3',0.6,0.0),(LAND,HQ+'hit_short.mp3',0.5,0.0),

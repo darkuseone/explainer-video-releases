@@ -15,55 +15,54 @@ HEAD='''# l2m13 renderer: «Дюп в Корее: игроки сломали Li
 # Markus's phone capture, «МОБИЛЬНАЯ LINEAGE 2» + iOS / Android) — avatar, phone frames and CTA voice are read from l2m10, no new HeyGen.
 # Cover = first frame (COVER frames), xAI stills (b/gen/*.jpg) as 'img:' shots. New in l2m13: falling adena coins, trade window with a
 # ghost copy, glitching shop price, buy -> crystals -> sell loop with an adena counter, «pay the subscription?» dialog, gold glint fx.
+# v2 (2026-12-13): no hook line — the story opens on «Корея, сентябрь 2003» (title + stamp), new opening stills queue/hall/login.
 # usage: python3 r.py <f0> <f1> <out.mkv>   or   python3 r.py still <t> <out.png>   or   python3 r.py cover <out.png>
 '''
 s=HEAD+s[s.index('import math'):]
 
 SCN='''SC=[
- # hook: "За неделю до платного запуска Lineage 2 игроки начали печатать адену."
- (0.0, c(9),'img:press','vert',V(z0=1.16,z1=1.03,fx='glint')),
- (c(9), c(11),'img:press','vert',V(z0=1.34,z1=1.46,cy=0.62,fx='glint',tr=('flash',0.12))),
- # "По слухам — кто-то напечатал триллион."
- (c(11), c(17),'hg_thieves','vert',V(src=0.4,z0=1.02,z1=1.1,gold=0.15,dark=0.1,tr=('dissolve',0.2))),
- # "Корея, сентябрь две тысячи третьего. Открытая бета, в онлайне до ста тысяч человек."
- (c(17), c(20),'img:seoul','vert',V(z0=1.04,z1=1.14,fx='screens',tr=('flash',0.12))),
- (c(20), c(25),'img:pcbang','vert',V(z0=1.02,z1=1.12,cx=0.4,fx='screens')),
- (c(25), c(28),'town','win',V(src=2.0,z0=1.05,z1=1.12,dark=0.3)),
+ # "Корея, сентябрь две тысячи третьего." — opens straight on Korea (v2: no hook line)
+ (0.0, c(2),'img:seoul','vert',V(z0=1.22,z1=1.06,fx='screens')),
+ (c(2), c(3),'img:queue','vert',V(z0=1.04,z1=1.14,cy=0.6,tr=('flash',0.1))),
+ # "Открытая бета Линейдж два, в онлайне до ста тысяч человек."
+ (c(3), c(5),'img:hall','vert',V(z0=1.14,z1=1.04,cy=0.4,fx='screens',tr=('flash',0.1))),
+ (c(5), c(7),'img:pcbang','vert',V(z0=1.04,z1=1.14,cx=0.4,fx='screens')),
+ (c(7), c(13),'img:login','vert',V(z0=1.0,z1=1.16,cx=0.62,fx='leds_fast',tr=('flash',0.1))),
  # "Двадцать четвёртого выходит обновление Прелюдия — и через два дня по форумам разлетаются баги."
- (c(28), c(33),'castle','win',V(src=0.5,z0=1.05,z1=1.14,dark=0.25,tr=('dissolve',0.2))),
- (c(33), c(41),'img:forum','vert',V(z0=1.02,z1=1.14,fx='screens',dark=0.15,tr=('flash',0.12))),
+ (c(13), c(18),'castle','win',V(src=0.5,z0=1.05,z1=1.14,dark=0.25,tr=('dissolve',0.2))),
+ (c(18), c(26),'img:forum','vert',V(z0=1.02,z1=1.14,fx='screens',dark=0.15,tr=('flash',0.12))),
  # "Первый — дюп через окно обмена: копия вещи уходит другому игроку, а оригинал остаётся у тебя."
- (c(41), c(47),'img:dupe','vert',V(z0=1.04,z1=1.14,tr=('flash',0.12))),
- (c(47), c(53),'town','win',V(src=5.0,z0=1.05,z1=1.12,dark=0.5)),
- (c(53), c(57),'field','win',V(src=3.0,z0=1.05,z1=1.12,dark=0.5)),
+ (c(26), c(31),'img:dupe','vert',V(z0=1.04,z1=1.14,tr=('flash',0.12))),
+ (c(31), c(37),'town','win',V(src=5.0,z0=1.05,z1=1.12,dark=0.5)),
+ (c(37), c(41),'field','win',V(src=3.0,z0=1.05,z1=1.12,dark=0.5)),
  # "Второй — в магазине у дорогих вещей неправильная цена. Купил, разбил на кристаллы, продал — и по кругу."
- (c(57), c(63),'walls','win',V(src=0.3,z0=1.05,z1=1.12,dark=0.45,tr=('flash',0.12))),
- (c(63), c(66),'epic_h','win',V(src=8.0,z0=1.05,z1=1.12,dark=0.45)),
- (c(66), c(70),'img:crystal','vert',V(z0=1.02,z1=1.12,fx='leds',tr=('flash',0.12))),
- (c(70), c(74),'img:press','vert',V(z0=1.2,z1=1.32,cx=0.4,cy=0.4,fx='glint',dark=0.1)),
+ (c(41), c(46),'walls','win',V(src=0.3,z0=1.05,z1=1.12,dark=0.45,tr=('flash',0.12))),
+ (c(46), c(49),'epic_h','win',V(src=8.0,z0=1.05,z1=1.12,dark=0.45)),
+ (c(49), c(53),'img:crystal','vert',V(z0=1.02,z1=1.12,fx='leds',tr=('flash',0.12))),
+ (c(53), c(57),'img:press','vert',V(z0=1.2,z1=1.32,cx=0.4,cy=0.4,fx='glint',dark=0.1)),
  # "Экономика за мгновение превращается в хаос."
- (c(74), c(77),'img:chaos','vert',V(z0=1.02,z1=1.1,tr=('flashred',0.2))),
- (c(77), c(81),'img:chaos','vert',V(z0=1.3,z1=1.45,cx=0.35,cy=0.55,red=0.25)),
+ (c(57), c(60),'img:chaos','vert',V(z0=1.02,z1=1.1,tr=('flashred',0.2))),
+ (c(60), c(64),'img:chaos','vert',V(z0=1.3,z1=1.45,cx=0.35,cy=0.55,red=0.25)),
  # "Эн-Си-Софт под утро ставит экстренный патч и банит всего двенадцать игроков."
- (c(81), c(86),'img:office','vert',V(z0=1.04,z1=1.14,fx='alarm',tr=('flash',0.12))),
- (c(86), c(91),'img:ban','vert',V(z0=1.02,z1=1.12,tr=('flashred',0.2))),
+ (c(64), c(69),'img:office','vert',V(z0=1.04,z1=1.14,fx='alarm',tr=('flash',0.12))),
+ (c(69), c(74),'img:ban','vert',V(z0=1.02,z1=1.12,tr=('flashred',0.2))),
  # "Игроки требуют откатить сервера. Эн-Си-Софт отвечает: массового дюпа не было, откатывать не будем."
- (c(91), c(95),'raid2','win',V(src=20.0,z0=1.05,z1=1.12,dark=0.35)),
- (c(95), c(98),'img:office','vert',V(z0=1.2,z1=1.28,cx=0.6,fx='alarm',dark=0.25,tr=('dissolve',0.2))),
- (c(98), c(105),'castle','win',V(src=2.0,z0=1.05,z1=1.12,desat=0.4,dark=0.45)),
+ (c(74), c(78),'raid2','win',V(src=20.0,z0=1.05,z1=1.12,dark=0.35)),
+ (c(78), c(82),'img:office','vert',V(z0=1.2,z1=1.28,cx=0.6,fx='alarm',dark=0.25,tr=('dissolve',0.2))),
+ (c(82), c(89),'castle','win',V(src=2.0,z0=1.05,z1=1.12,desat=0.4,dark=0.45)),
  # "До платного запуска — меньше недели. Люди боятся оплачивать подписку."
- (c(105), c(110),'walls','win',V(src=2.5,z0=1.05,z1=1.12,dark=0.35,tr=('flash',0.12))),
- (c(110), c(114),'img:card','vert',V(z0=1.02,z1=1.12,fx='screens')),
+ (c(89), c(94),'walls','win',V(src=2.5,z0=1.05,z1=1.12,dark=0.35,tr=('flash',0.12))),
+ (c(94), c(98),'img:card','vert',V(z0=1.02,z1=1.12,fx='screens')),
  # "В октябре линейка становится платной — почти тридцать тысяч вон в месяц. Онлайн — девяносто тысяч."
- (c(114), c(120),'field','win',V(src=6.0,z0=1.05,z1=1.12,dark=0.3,tr=('dissolve',0.2))),
- (c(120), c(126),'epic_h','win',V(src=2.0,z0=1.05,z1=1.12,gold=0.2,dark=0.3)),
- (c(126), c(130),'raid2','win',V(src=40.0,z0=1.05,z1=1.12,dark=0.3)),
+ (c(98), c(104),'field','win',V(src=6.0,z0=1.05,z1=1.12,dark=0.3,tr=('dissolve',0.2))),
+ (c(104), c(110),'epic_h','win',V(src=2.0,z0=1.05,z1=1.12,gold=0.2,dark=0.3)),
+ (c(110), c(114),'raid2','win',V(src=40.0,z0=1.05,z1=1.12,dark=0.3)),
  # "А Эн-Си-Софт за квартал зарабатывает около сорока семи миллионов долларов."
- (c(130), c(134),'img:press','vert',V(z0=1.06,z1=1.16,cx=0.6,fx='glint',tr=('flash',0.12))),
- (c(134), c(139),'epic_h','win',V(src=6.0,z0=1.05,z1=1.12,gold=0.3,dark=0.3)),
+ (c(114), c(119),'img:press','vert',V(z0=1.06,z1=1.16,cx=0.6,fx='glint',tr=('flash',0.12))),
+ (c(119), c(124),'epic_h','win',V(src=6.0,z0=1.05,z1=1.12,gold=0.3,dark=0.3)),
  # "Экономику сломали — а линейку это не убило."
- (c(139), c(142),'anth_v','vert',V(src=1.6,z0=1.12,z1=1.04,dark=0.15,tr=('dissolve',0.25))),
- (c(142), AV0+DROP+0.05,'epic_h','win',V(src=3.0,z0=1.05,z1=1.15,gold=0.25,tr=('flash',0.15))),
+ (c(124), c(127),'anth_v','vert',V(src=1.6,z0=1.12,z1=1.04,dark=0.15,tr=('dissolve',0.25))),
+ (c(127), AV0+DROP+0.05,'epic_h','win',V(src=3.0,z0=1.05,z1=1.15,gold=0.25,tr=('flash',0.15))),
 ]
 '''
 i=s.index('SC=['); j=s.index('# ---------- generated stills'); s=s[:i]+SCN+'\n'+s[j:]
@@ -79,23 +78,22 @@ swap("    if off is not None and t>=off:   # power cut",
      "        a=a+(m*band*75)[...,None]*np.array([1.0,0.92,0.7],np.float32)\n"
      "    if off is not None and t>=off:   # power cut")
 
-KEYS='''KEY={'lineage','2','адену','триллион','корея','2003','100','24','прелюдия','баги','дюп','обмена','копия','оригинал','остаётся',
+KEYS='''KEY={'lineage','2','корея','2003','бета','100','24','прелюдия','баги','дюп','обмена','копия','оригинал','остаётся',
      'неправильная','цена','кристаллы','кругу','хаос','экстренный','патч','12','откатить','массового','будем','недели','боятся',
      'октябре','платной','30','вон','90','47','миллионов','долларов','сломали','убило','мобильную','ссылке','профиля'}
-DISP={10:'адену.',13:'кто-то',14:None,20:'Открытая',43:'дюп',54:'остаётся',80:'NCsoft',95:'NCsoft',131:'NCsoft',142:'линейку',145:'убило.'}
+DISP={15:'выходит',16:'обновление',17:'Прелюдия',26:'Первый:',27:'дюп',38:'остаётся',41:'Второй:',78:'NCsoft',79:None,115:'NCsoft',116:None,130:'убило.'}
 '''
 s=re.sub(r"KEY=\{.*?\}\nDISP=\{.*?\}\n",lambda m_:KEYS,s,count=1,flags=re.S)
-assert "DISP={10:" in s
+assert "DISP={15:" in s
 
 HER='''HERO=[
- (w(5)-0.04, c(9)-0.04,'title',('LINEAGE 2',None,'')),
- (w(15)-0.04, c(17)-0.06,'count',(1000000000000,'АДЕНЫ · ПО СЛУХАМ',1.0,'')),
- (w(25)-0.04, c(28)-0.06,'count',(100000,'ИГРОКОВ ОНЛАЙН',0.7,'до ')),
- (w(88)-0.04, c(91)-0.06,'big',('ВСЕГО 12','ИГРОКОВ ЗАБАНЕНО')),
- (w(107)-0.04, c(110)-0.06,'big',('< 7 ДНЕЙ','ДО ПЛАТНОГО ЗАПУСКА')),
- (w(120)-0.04, w(126)-0.04,'count',(29700,'ВОН В МЕСЯЦ',0.8,'')),
- (w(126)-0.04, c(130)-0.06,'count',(90000,'ОНЛАЙН ПОСЛЕ ЗАПУСКА',0.9,'')),
- (w(134)-0.04, c(139)-0.06,'count',(47000000,'ВЫРУЧКА NCSOFT ЗА КВАРТАЛ',1.0,'≈ $')),
+ (0.0, c(3)-0.04,'title',('КОРЕЯ',w(1)-0.02,'СЕНТЯБРЬ 2003')),
+ (w(10)-0.04, c(13)-0.06,'count',(100000,'ИГРОКОВ ОНЛАЙН',0.7,'до ')),
+ (w(71)-0.04, c(74)-0.06,'big',('ВСЕГО 12','ИГРОКОВ ЗАБАНЕНО')),
+ (w(91)-0.04, c(94)-0.06,'big',('< 7 ДНЕЙ','ДО ПЛАТНОГО ЗАПУСКА')),
+ (w(104)-0.04, w(110)-0.04,'count',(29700,'ВОН В МЕСЯЦ',0.8,'')),
+ (w(110)-0.04, c(114)-0.06,'count',(90000,'ОНЛАЙН ПОСЛЕ ЗАПУСКА',0.9,'')),
+ (w(119)-0.04, c(124)-0.06,'count',(47000000,'ВЫРУЧКА NCSOFT ЗА КВАРТАЛ',1.0,'≈ $')),
 ]
 '''
 i=s.index('HERO=['); j=s.index(']\n',i)+2; s=s[:i]+HER+s[j:]
@@ -271,32 +269,30 @@ def pay_show(b,t,t0,t1,cy=900):
     b.alpha_composite(fade_in(L,a),(int(W/2-L.width/2),int(cy-L.height/2)))
 
 def story_graphics(b,t):
-    coin_rain(b,t,w(9)-0.08,c(17)-0.06)
-    slap(b,note_img(('Корея · сентябрь 2003',),700,41,sizes=(84,)),540,330,t,w(17)-0.04,c(20)-0.12,rot=-3)
-    pop_show(b,t,w(20)-0.04,c(25)-0.05,card_img('ОТКРЫТАЯ БЕТА','Lineage II · Корея',(14,18,28),BLUE,tsize=78),540,900,float_=False)
-    slap(b,note_img(('24 сентября',),520,43,sizes=(84,)),540,330,t,w(28)-0.04,c(31)-0.12,rot=3)
-    pop_show(b,t,w(31)-0.04,c(33)-0.05,card_img('ОБНОВЛЕНИЕ','Prelude',(26,18,10),GOLD2,tsize=84),540,WY+WH/2,float_=False)
-    slap(b,note_img(('26 сентября',),520,45,sizes=(84,)),540,330,t,w(34)-0.04,c(37)-0.12,rot=-2)
-    rows_panel(b,t,w(37)-0.04,c(41)-0.05,'ФОРУМ',[(w(38)-0.05,None,'дюп вещей'),(w(39)+0.15,None,'баг кристаллов')],y0=760,tfs=52)
-    stamp_show(b,t,w(41)-0.04,c(47)-0.06,'БАГ №1',330,col=RED,size=100,rot=-6)
-    trade_window(b,t,w(47)-0.04,c(57)-0.05,w(49)-0.06,w(53)-0.04,w(55)-0.02)
-    stamp_show(b,t,w(57)-0.04,c(63)-0.06,'БАГ №2',330,col=RED,size=100,rot=5)
-    price_glitch(b,t,w(59)-0.04,c(66)-0.05,w(64)-0.04)
+    pop_show(b,t,w(3)-0.04,c(7)-0.05,card_img('ОТКРЫТАЯ БЕТА','Lineage II · Корея',(14,18,28),BLUE,tsize=78),540,900,float_=False)
+    slap(b,note_img(('24 сентября',),520,43,sizes=(84,)),540,330,t,w(13)-0.04,c(16)-0.12,rot=3)
+    pop_show(b,t,w(16)-0.04,c(18)-0.05,card_img('ОБНОВЛЕНИЕ','Prelude',(26,18,10),GOLD2,tsize=84),540,WY+WH/2,float_=False)
+    slap(b,note_img(('26 сентября',),520,45,sizes=(84,)),540,330,t,w(19)-0.04,c(22)-0.12,rot=-2)
+    rows_panel(b,t,w(22)-0.04,c(26)-0.05,'ФОРУМ',[(w(23)-0.05,None,'дюп вещей'),(w(24)+0.15,None,'баг кристаллов')],y0=760,tfs=52)
+    stamp_show(b,t,w(26)-0.04,c(31)-0.06,'БАГ №1',330,col=RED,size=100,rot=-6)
+    trade_window(b,t,w(31)-0.04,c(41)-0.05,w(33)-0.06,w(37)-0.04,w(39)-0.02)
+    stamp_show(b,t,w(41)-0.04,c(46)-0.06,'БАГ №2',330,col=RED,size=100,rot=5)
+    price_glitch(b,t,w(42)-0.04,c(49)-0.05,w(47)-0.04)
     gy=[WY+WH/2-210,WY+WH/2,WY+WH/2+210]
-    chain(b,t,[(w(66)-0.04,'КУПИЛ',(26,18,10),GOLD2),(w(67)-0.04,'КРИСТАЛЛЫ',(14,18,28),BLUE),(w(70)-0.04,'ПРОДАЛ',(26,18,10),GOLD2)],c(74)-0.05,gap=210)
-    loop_arrow(b,t,w(71)-0.04,c(74)-0.05,gy)
-    adena_counter(b,t,w(72)-0.06,c(74)-0.05)
-    stamp_show(b,t,w(79)-0.04,c(81)-0.06,'ХАОС',int(H*0.42),col=RED,size=150,rot=-7)
-    slap(b,note_img(('утро 26 сентября',),640,47,sizes=(84,)),540,330,t,w(81)-0.04,c(86)-0.12,rot=2)
-    pop_show(b,t,w(83)-0.04,c(86)-0.05,card_img('ЭКСТРЕННЫЙ ПАТЧ',None,(40,12,14),(255,170,160),tsize=64),540,900,float_=False)
-    pop_show(b,t,w(92)-0.04,c(95)-0.05,card_img('ОТКАТИТЕ СЕРВЕРА!','требуют игроки',(40,12,14),(255,170,160),tsize=58),540,WY+WH/2,float_=False)
-    rows_panel(b,t,w(96)-0.04,c(105)-0.05,'ОТВЕТ NCSOFT',[(w(98)-0.05,None,'массового дюпа не было'),(w(102)-0.05,None,'отката не будет')],tfs=52)
-    stamp_show(b,t,w(103)-0.04,c(105)-0.04,'ОТКАЗ',1010,col=RED,size=104,rot=-7)
-    pay_show(b,t,w(110)-0.04,c(114)-0.05)
-    slap(b,note_img(('октябрь 2003',),540,49,sizes=(84,)),540,330,t,w(114)-0.04,c(120)-0.12,rot=-3)
-    pop_show(b,t,w(117)-0.04,c(120)-0.05,card_img('ПЛАТНЫЙ ЗАПУСК',None,(26,18,10),GOLD2,tsize=66),540,WY+WH/2,float_=False)
-    slap(b,note_img(('IV квартал 2003',),600,51,sizes=(84,)),540,330,t,w(131)-0.04,c(134)-0.12,rot=2)
-    coin_rain(b,t,w(134)-0.06,c(139)-0.06)
+    chain(b,t,[(w(49)-0.04,'КУПИЛ',(26,18,10),GOLD2),(w(50)-0.04,'КРИСТАЛЛЫ',(14,18,28),BLUE),(w(53)-0.04,'ПРОДАЛ',(26,18,10),GOLD2)],c(57)-0.05,gap=210)
+    loop_arrow(b,t,w(54)-0.04,c(57)-0.05,gy)
+    adena_counter(b,t,w(55)-0.06,c(57)-0.05)
+    stamp_show(b,t,w(62)-0.04,c(64)-0.06,'ХАОС',int(H*0.42),col=RED,size=150,rot=-7)
+    slap(b,note_img(('утро 26 сентября',),640,47,sizes=(84,)),540,330,t,w(64)-0.04,c(69)-0.12,rot=2)
+    pop_show(b,t,w(66)-0.04,c(69)-0.05,card_img('ЭКСТРЕННЫЙ ПАТЧ',None,(40,12,14),(255,170,160),tsize=64),540,900,float_=False)
+    pop_show(b,t,w(75)-0.04,c(78)-0.05,card_img('ОТКАТИТЕ СЕРВЕРА!','требуют игроки',(40,12,14),(255,170,160),tsize=58),540,WY+WH/2,float_=False)
+    rows_panel(b,t,w(80)-0.04,c(89)-0.05,'ОТВЕТ NCSOFT',[(w(82)-0.05,None,'массового дюпа не было'),(w(86)-0.05,None,'отката не будет')],tfs=52)
+    stamp_show(b,t,w(87)-0.04,c(89)-0.04,'ОТКАЗ',1010,col=RED,size=104,rot=-7)
+    pay_show(b,t,w(94)-0.04,c(98)-0.05)
+    slap(b,note_img(('октябрь 2003',),540,49,sizes=(84,)),540,330,t,w(98)-0.04,c(104)-0.12,rot=-3)
+    pop_show(b,t,w(101)-0.04,c(104)-0.05,card_img('ПЛАТНЫЙ ЗАПУСК',None,(26,18,10),GOLD2,tsize=66),540,WY+WH/2,float_=False)
+    slap(b,note_img(('IV квартал 2003',),600,51,sizes=(84,)),540,330,t,w(115)-0.04,c(119)-0.12,rot=2)
+    coin_rain(b,t,w(119)-0.06,c(124)-0.06)
 
 '''
 i=s.index('def story_graphics(b,t):'); j=s.index('# ---------- end screen'); s=s[:i]+NEWG+s[j:]
@@ -312,7 +308,7 @@ def cover_img():
     big_line(b,'LINEAGE 2',720,210,None,stroke=0,gold=True)
     big_line(b,'ЗА НЕДЕЛЮ',920,124,(255,255,255))
     big_line(b,'ДО ЗАПУСКА',1070,124,(255,255,255))
-    N=note_img(('дюп на триллион адены?',),920,61,sizes=(88,)); N=N.rotate(-2,resample=Image.BICUBIC,expand=True)
+    N=note_img(('Корея, 2003 · дюп вещей',),900,61,sizes=(88,)); N=N.rotate(-2,resample=Image.BICUBIC,expand=True)
     b.alpha_composite(N,(int(W/2-N.width/2),int(1330-N.height/2)))
     return b.convert('RGB')
 '''
@@ -320,4 +316,5 @@ i=s.index('@functools.lru_cache(None)\ndef cover_img():'); j=s.index('def frame_
 
 swap("q2=eout((p-0.25)/0.2)*al; L2,_=text_layer(lab,UNB(72,800),(255,255,255,255),stroke=8,sfill=(10,8,6))\n",
      "q2=eout((p-0.25)/0.2)*al; L2,_=text_layer(lab,UNB(72,800),(255,255,255,255),stroke=8,sfill=(10,8,6))\n                if L2.width>1040: L2=scaled(L2,1040/L2.width)\n")
+swap("                L=ImageEnhance.Color(L).enhance(max(0.25,1-u*3))\n","")
 open(DST,'w').write(s); print('written',len(s.splitlines()),'lines')
