@@ -339,3 +339,11 @@
 
 ## onc10
 См. audio/onc10/INDEX.md: подложка и SFX синтезированы в numpy (synth.py), голос vo.wav.
+
+## l2m17 — ElevenLabs SFX v3 (2026-12-16)
+| файл | длит., с | что | ролик | источник | лицензия | раз |
+|---|---|---|---|---|---|---|
+| `sfx/el17/crystal_shatter.mp3` | 2.51 | меч разлетается кристаллами, осколки звенят по камню | l2m17 | ElevenLabs eleven_text_to_sound_v3 | ElevenLabs (платный план) | 1 |
+| `sfx/el17/anvil_3hits.mp3` | 2.25 | удар молота по наковальне со звоном (один сильный удар) | l2m17 | ElevenLabs eleven_text_to_sound_v3 | ElevenLabs (платный план) | 1 |
+| `sfx/el17/blade_ignite.mp3` | 2.04 | клинок разгорается: нарастающий гул + металлический «шинг» | l2m17 | ElevenLabs eleven_text_to_sound_v3 | ElevenLabs (платный план) | 1 |
+| `sfx/el17/crowd_murmur_gasp.mp3` | 3.03 | гул толпы, вздох на ~1,3 с | l2m17 | ElevenLabs eleven_text_to_sound_v3 | ElevenLabs (платный план) | 1 |
