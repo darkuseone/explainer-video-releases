@@ -691,8 +691,8 @@ def seg_F(b,t):
     ld=land(t,TF+0.02,0.36)
     if not ld: return
     s,dy,dr,al,lift=ld
-    i=max(1,min(META.get('av21',95),int(math.floor((t-AV21)*FPS+1e-6))+1))
-    im=load('av21',i).crop((240,330,960,1230))
+    i=max(1,min(META.get('av21c',95),int(math.floor((t-AV21)*FPS+1e-6))+1))
+    im=load('av21c',i)                      # v2: take A as is, partly stabilised, 900x1125 crop (b/prep_av21.py)
     card=live_card(im,560,700,seed=4,toned=False)
     card=card_stamp(card,560,700,"'26 12 19",burn(t,TF+0.45))
     wob=0.35*math.sin((t-TF)*1.3)
