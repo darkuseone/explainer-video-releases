@@ -10,7 +10,8 @@ if [ "$1" != enc ]; then
 fi
 python3 mix.py
 cd parts
-E="-c:v libx264 -preset medium -profile:v high -pix_fmt yuv420p -g 50 -b:v 10M -maxrate 15M -bufsize 20M"
+# setpts by frame number: without it the concat demuxer loses a frame at the joins and the picture drifts ahead of the voice
+E="-vf setpts=N/25/TB -r 25 -c:v libx264 -preset medium -profile:v high -pix_fmt yuv420p -g 50 -b:v 10M -maxrate 15M -bufsize 20M"
 ffmpeg -v error -y -f concat -safe 0 -i list.txt $E -pass 1 -an -f null /dev/null
 ffmpeg -v error -y -f concat -safe 0 -i list.txt $E -pass 2 -an v.mp4
 ffmpeg -v error -y -i v.mp4 -i ../mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart ../../l2m22.mp4
