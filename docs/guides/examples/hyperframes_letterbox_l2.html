@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru" data-resolution="portrait">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+:root{--ground:#0d0a08;--ink:#f6ead2;--gold:#e4b35a}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Oswald',sans-serif}
+.bg{position:absolute;left:-200px;top:-100px;width:1480px;height:2120px;object-fit:cover;filter:blur(38px) brightness(.55) saturate(1.2)}
+.win{position:absolute;left:0;top:520px;width:1080px;height:820px;object-fit:cover}
+.scrim{position:absolute;left:0;width:1080px;background:linear-gradient(var(--dir),rgba(8,6,4,.78),rgba(8,6,4,.35))}
+#big-text{position:absolute;left:100px;right:100px;top:250px;height:230px;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:128px;white-space:nowrap;font-weight:700;letter-spacing:-.01em;text-transform:uppercase;text-shadow:0 8px 40px rgba(0,0,0,.6)}
+#big-text b{color:var(--gold)}
+#cap-word{position:absolute;left:0;right:0;top:1370px;text-align:center;color:var(--ink);font-size:120px;font-weight:700;text-transform:uppercase;text-shadow:0 6px 30px rgba(0,0,0,.7)}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="3" data-width="1080" data-height="1920">
+  <video id="bg-blur" class="bg clip" src="assets/clip.mp4" muted playsinline data-start="0" data-duration="3" data-track-index="0"></video>
+  <video id="win-sharp" class="win clip" src="assets/clip.mp4" muted playsinline data-start="0" data-duration="3" data-track-index="1"></video>
+  <div id="scrim-top" class="scrim clip" style="--dir:to bottom;top:0;height:520px" data-start="0" data-duration="3" data-track-index="2"></div>
+  <div id="scrim-bottom" class="scrim clip" style="--dir:to top;top:1340px;height:580px" data-start="0" data-duration="3" data-track-index="2"></div>
+  <div id="big-text" class="clip" data-start="0" data-duration="3" data-track-index="3"><span>ЭТО <b>НЕ</b> ШУТКА</span></div>
+  <div id="cap-word" class="clip" data-start="0" data-duration="3" data-track-index="4">ЭТО</div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#big-text",{opacity:0,scale:.94,y:20},{opacity:1,scale:1,y:0,duration:.35,ease:"power3.out"},0);
+tl.set("#cap-word",{textContent:"НЕ"},1.0).set("#cap-word",{textContent:"ШУТКА"},2.0);
+window.__timelines["main"] = tl; tl.seek(0);
+</script></body></html>
