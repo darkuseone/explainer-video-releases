@@ -1,0 +1,18 @@
+{
+ "desk_close": {
+  "src": "desk_on",
+  "prompt": "The same desk, the same room and the same beige CRT monitor photographed closer with a longer lens: the monitor is large and fills almost the whole width of the frame, straight-on view, its whole bezel is visible, the keyboard top edge below it, the small black digital alarm clock with an empty dark display stands right next to the monitor partly in front of its lower right corner. The curved CRT screen stays completely filled with one flat uniform pure blue, no picture, no text. Dark patterned wallpaper above. Same night light: only the monitor glows. Very sharp, detailed plastic texture with dust, 35mm film photo, fine grain. Vertical photo. No writing."
+ },
+ "desk_morning": {
+  "src": "desk_on",
+  "prompt": "Exactly the same photo, same camera, same framing, same objects in the same positions, but it is a bright winter morning: warm low sunlight comes through the window blinds from the left and draws soft light stripes on the wall, the desk and the keyboard. The CRT monitor is still switched on, its screen completely filled with one flat uniform pure blue, no picture. Realistic 35mm film photo, natural warm colors, fine grain. No writing."
+ },
+ "desk_phone": {
+  "src": "desk_on",
+  "prompt": "Exactly the same photo, same camera, same framing, same objects, but twenty years later at night: the CRT monitor is switched off, its curved glass is black and empty with a faint soft reflection. On the desk in front of the monitor, leaning in landscape orientation against the bottom of the monitor above the keyboard, stands a modern black smartphone turned on, its screen completely filled with one flat uniform pure blue, no picture. The phone glow is the only light on the desk. Realistic 35mm film photo, fine grain. No writing."
+ },
+ "desk_night": {
+  "src": "desk_on",
+  "prompt": "Exactly the same photo, same camera, same framing, same objects in the same positions, same night light from the glowing CRT monitor whose curved screen is completely filled with one flat uniform pure blue, no picture. Only sharper and more detailed: crisp keyboard keys, plastic texture, wallpaper texture. Realistic 35mm film photo, fine grain. No writing."
+ }
+}

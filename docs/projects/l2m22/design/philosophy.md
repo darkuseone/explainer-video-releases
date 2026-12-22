@@ -1,0 +1,13 @@
+# Phosphor Vigil («Люминофорная вахта»)
+
+**Philosophy:** a lit screen in an empty room is a promise that somebody is still there. The movement studies light that has been left on: how it fills a space nobody is standing in, how it touches ordinary objects, how it dies. Everything visible is visible because one source allows it. The work should feel laboured over the way a lighting cameraman labours over a single lamp: meticulously crafted, patient, and never decorated.
+
+**Space and form.** One room, one desk, one fixed point of view. Time passes, the frame does not. The composition is a still life with a glowing window at its centre and a great deal of unlit wall above it; the emptiness is the subject, not a leftover. The camera only leans in, slowly, or rests. When the point of view finally changes, it changes once, and the change carries the whole meaning. Every object keeps its exact place from night to morning to twenty years later, and that constancy has to be the product of painstaking attention.
+
+**Color and material.** Three lights and no pigments. The screen gives a restless light whose colour is the average of whatever it shows. The clock gives a steady amber. The morning gives warm gold through blinds. Shadows stay deep and slightly brown, never grey, never blue by default. Glass must behave like glass: a convex face, a dark gap before the bezel, a soft bloom, a fine mask of phosphor that appears only when the eye is close enough to deserve it. Nothing is pasted; an image exists on the tube because its light also exists on the keyboard.
+
+**Scale and rhythm.** Repetition keeps the vigil. One window becomes ninety windows, each breathing at its own pace; one label becomes a crowd of labels. Then a single gesture collapses all of it into a line, a point, and darkness. The pulse of the work is the pulse of a colon between hours and minutes. Loudness is reserved for two moments only: the light going out, and the light found again in the palm of a hand.
+
+**Typography.** Three voices, each with its own reason to exist. Seven glowing segments tell the time and nothing else. A warm bold serif carries the spoken words, cream on dark with one amber word. A small monospace measures and labels. Type is laid into the empty wall as if the wall had been left empty for it; no line touches an edge, no label crosses another.
+
+**Craft.** The final image must look as though it was photographed, not assembled: master-level execution in which countless hours disappear into the smallest transition between a lit pixel and a dusty plastic frame. If a viewer notices the compositing, it has failed. If a viewer remembers a room of their own, it is finished.
