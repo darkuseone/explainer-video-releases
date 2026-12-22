@@ -3,6 +3,7 @@ parts/
 mix_pre.wav
 mix.wav
 build.log
+story_pre.wav
 prep.log
 chk/
 asr.log

@@ -1,7 +1,6 @@
 
 # ===================== l2m22 story: «Phosphor Vigil» =====================
 TB,TB2,TB3,TC,TC2,TD,TD2,TD3,TE,TF,TG,TG2,TH,TI=c(8),c(15),c(19),c(27),c(35),c(40),c(45),w(48)-0.16,c(50),c(58),c(67),c(76),c(81),c(86)
-AV22=21.58-0.35+OFF     # video time of shots/av22 frame 1 (HeyGen line = story 21.58.., 0.35 s of silence in front)
 TOFF=w(91)-0.02         # «выключить»: the CRT is switched off for good
 COFF=0.62               # length of the CRT switch-off
 
@@ -130,7 +129,7 @@ def scene_C2(t):
             ww,hh=max(8,int(1200*(1-p))),max(6,int(852*(1-p))); x=int(lerp(0,420,p)); y=int(lerp(0,850,p)); s_=cv2.resize(g,(ww,hh)); y1=min(900,y+hh); x1=min(1200,x+ww); dk[y:y1,x:x1]=s_[:y1-y,:x1-x]
         g=dk
     b=to_img(room('desk_night',M,[(g,1,1.35,True)],t,0.50,8.5)); x,y=xy(M,*MONTOP)
-    put_sign(b,x,y-10+3*math.sin(t*2.2),a=flick_off(t,w(37)+0.06)); return b
+    put_sign(b,x,y-10+3*math.sin(t*2.2),a=flick_off(t,w(39)+0.06)); return b
 
 # ---------- the block: every window is somebody's shop ----------
 WX0,WX1=(47,133,315,401,583,670),(42,130,316,404,589,679); WY=(177,260,343.5,427,513,599,686,774,861,949,1038,1127)
@@ -191,10 +190,20 @@ def scene_E(t):
 @functools.lru_cache(None)
 def top_shade(h=820,a=150):
     y=np.clip(1-np.arange(H)/h,0,1)[:,None]**0.8*a; L=Image.new('RGBA',(W,H),(24,15,8,255)); L.putalpha(Image.fromarray(np.broadcast_to(y,(H,W)).astype(np.uint8))); return L
+PY_F,PY_G=1500,800      # phone centre: in front of the monitor / on its own
+def f_base(t):
+    """2026, the same tube still shows the old market; it goes down when the same square lights up on the phone"""
+    k=ease((t-TF)/(TG-TF)); dx,dy=drift(t); M=C.cam(846+dx,lerp(1290,1215,k)+dy,lerp(1.0,1.10,k)); q=min(1,(t-TF)/0.10); dim=ease((t-(w(64)-0.15))/0.5)
+    return room('desk_close',M,[(seq('mk_a',t-TF,34,100),1,1.35*(0.35+0.65*q)*lerp(1,0.16,dim),True)],t,lerp(0.42,0.24,dim),8.0)
+def f_phone(t):
+    """0..1 rise of the phone, starts on «та же площадь»"""
+    return eout((t-(w(61)-0.12))/0.55)
 def scene_F(t):
-    k=ease((t-TF)/(TG-TF)); dx,dy=drift(t); M=C.cam(846+dx,lerp(1290,1280,k)+dy,lerp(1.06,1.12,k)); i=int(math.floor((t-AV22)*FPS+1e-6))+1
-    q=min(1,(t-TF)/0.10); g=fr('av22',i)
-    return to_img(room('desk_close',M,[(g,1,1.75*(0.35+0.65*q),True)],t,0.44,8.5))
+    f=f_base(t); up=f_phone(t)
+    if up<=0: return to_img(f)
+    py=lerp(2250,PY_F,up)+4*math.sin(t*1.7); g=sq(t-(w(61)-0.12)); m=C.dec(np.asarray(g.resize((32,16)))).mean((0,1))
+    f=f*(1-0.55*up*radial(540,int(py)//8*8,900,470,1.3)[...,None])+radial(540,int(py)//8*8,760,430,1.6)[...,None]*m*0.10*up
+    b=to_img(f); put_phone(b,g,540,py,k=0.90); return b
 
 # ---------- the present: the same desk, the phone in front ----------
 @functools.lru_cache(None)
@@ -227,13 +236,15 @@ def phone_scr(t,g):
     if p>=1: return BLK
     im=BLK.copy(); s=1-p; m=g.resize((max(4,int(2000*s)),max(4,int(920*s)))); im.paste(m,(int(1000-m.width/2),int(lerp(460,860,p)-m.height/2))); return im
 def scene_G(t):
-    g=sq(t-TG); s_=phone_scr(t,g); on=1.0 if t<TX else max(0.0,1-(t-TX)/0.3); up=eout((t-TG)/0.40); py=lerp(1250,800,up)
-    b=to_img(lit(bg_now(),g,540,py,on*up)); x0,y0,sw,sh_=put_phone(b,s_,540,py,k=0.90)
+    g=sq(t-(w(61)-0.12)); s_=phone_scr(t,g); on=1.0 if t<TX else max(0.0,1-(t-TX)/0.3); up=ease((t-TG)/0.45); py=lerp(PY_F,PY_G,up)+4*math.sin(t*1.7)
+    f=lit(bg_now(),g,540,py,on)
+    if up<1: f=f_base(t)*(1-up)*0.8+f*up
+    b=to_img(f); x0,y0,sw,sh_=put_phone(b,s_,540,py,k=0.90)
     t0=w(68)-0.04
     if t>=t0: put_sign(b,540,y0-24,a=min(1,(t-t0)/0.1),s=lerp(0.6,1.0,back((t-t0)/0.3)))
     L=mlab(typed('ЗАПИСЬ С ТЕЛЕФОНА  ·  L2META, НЕОФИЦИАЛЬНЫЙ СЕРВЕР',t,TG+0.35,60),22,0.55); b.alpha_composite(L,(int(W/2-L.width/2),int(y0+sh_+34)))
     for i,(s,a_,b_) in enumerate(STEPS):
-        e=eout((t-TG-0.12-i*0.07)/0.35); 
+        e=eout((t-TG-0.40-i*0.07)/0.35); 
         if e<=0: continue
         ts=w(a_)-0.04 if i!=1 else w(69)-0.04; tog=round(ease((t-(w(71)-0.05))/0.16)*8)/8 if i==1 else 0
         P=step_img(i,t>=ts,tog); pop=1+0.035*max(0,1-(t-ts)/0.2) if t>=ts else 1.0; P=scaled(P,pop)
@@ -246,7 +257,7 @@ GW,GY=640,262           # height and top of the glowing square
 HEAD=(665,318)          # Markus's character inside the crop: the camera of the recording turns around it, so it stays in place
 def scene_G2(t):
     """the phone is off, the world on the server goes on: the same square glows above the dark phone, the seller stays"""
-    u=t-TG2; a=burn(t,TG2+0.02,0.3); g=sq(t-TG).crop((330,190,1410,830)); z=lerp(1.02,1.10,ease(u/2.0))
+    u=t-TG2; a=burn(t,TG2+0.02,0.3); g=sq(t-(w(61)-0.12)).crop((330,190,1410,830)); z=lerp(1.02,1.10,ease(u/2.0))
     cr=D.cover(g,W,GW,z=z,cx=HEAD[0]/1080,cy=HEAD[1]/640); m=world_mask(W,GW)[...,None]*a
     l=C.dec(np.asarray(cr))*0.80*np.array([1.03,0.95,0.84],np.float32); mean=l.mean((0,1))
     f=bg_now()*0.9+bg_now()*radial(540,600,900,900,1.2)[...,None]*mean*9*a+radial(540,600,820,560,1.6)[...,None]*mean*0.05*a
@@ -290,7 +301,7 @@ def story_frame(t):
 # ---------- captions: Lora Bold, cream, key words amber ----------
 CAPS=88
 KEY={'меча','всю','ночь','игроки','игре','закрылся','магазин','утра','шнур','окончена','купили','телефоне','лавку','офлайн-торговлю','остаётся','работает','выключить','гирана','продаёшь'}
-DISP={9:'Lineage 2',10:None,23:'продаёшь —',36:'игру —',47:'шнур —',51:'утром —',70:'офлайн-торговлю —',71:None}
+DISP={9:'Lineage 2',10:None,70:'офлайн-торговлю',71:None}
 def ckey(s): return s.lower().strip('.,:;!?—– «»') in KEY
 def build_groups():
     f=D.LORA(CAPS); words=[]; cuts=[e[0] for e in SC]

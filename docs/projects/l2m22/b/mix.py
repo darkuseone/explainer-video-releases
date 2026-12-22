@@ -30,7 +30,7 @@ def put(bus,x,t,g=1.0,pan=0.0,dur=None):
     if n>0: bus[i:i+n]+=x[:n]*g
 def arms(x): x=x[np.abs(x)>1e-3]; return np.sqrt(np.mean(x**2))
 vo=np.zeros((N,2),np.float32); mu=np.zeros((N,2),np.float32); fx=np.zeros((N,2),np.float32)
-st=rd(B+'../v/story.wav'); put(vo,st,r.OFF)
+st=rd(B+'../v2/story.wav'); put(vo,st,r.OFF)
 put(vo,rd(r.L10+'v/cta3.wav'),r.CTA0)           # CTA v3 from l2m10
 m=rd(MUS); BAR=4*60/124; a=int(40.0*SR); j=int((40.0-8*BAR)*SR); xf=int(0.06*SR); ramp=np.linspace(0,1,xf)[:,None]
 tail=m[j:].copy(); seam=m[a:a+xf]*(1-ramp)+tail[:xf]*ramp
@@ -45,7 +45,7 @@ d=np.clip(sm/0.03,0,1); mu*=(g_duck*((1-d)*2.2+d*1.0))[:,None]
 w=r.w; c=r.c; AV0=r.AV0; DROP=r.DROP; TCLK=r.TCLK
 TB,TB2,TB3,TC,TC2,TCL,TD,TD2,TD3,TE,TF,TG,TX,TG2,TH,TI,TOFF=r.TB,r.TB2,r.TB3,r.TC,r.TC2,r.TCL,r.TD,r.TD2,r.TD3,r.TE,r.TF,r.TG,r.TX,r.TG2,r.TH,r.TI,r.TOFF
 # ---- music automation: everything stops when the plug is pulled («торговля окончена»), returns with the morning, lifts on the phone
-MK=[(0,0.95),(TB,0.85),(TC2,0.85),(TCL,0.6),(TD,0.95),(TD2,0.95),(TD3-0.02,0.7),(TD3+0.06,0.0),(TE-0.05,0.0),(TE+0.25,0.8),(TF-0.1,1.0),(TG-0.1,1.0),(TG+0.15,1.35),
+MK=[(0,0.95),(TB,0.85),(TC2,0.85),(TCL,0.6),(TD,0.95),(TD2,0.95),(TD3-0.02,0.7),(TD3+0.06,0.0),(TE-0.05,0.0),(TE+0.25,0.8),(TF-0.1,1.0),(w(61)-0.1,1.0),(w(61)+0.2,1.35),
     (TG+1.3,1.0),(TX,1.0),(TX+0.1,0.7),(TH,0.85),(TI,1.0),(TOFF-0.02,1.0),(TOFF+0.1,0.45),(AV0-0.05,0.7),(AV0+0.1,0.6),(AV0+DROP,1.0),(r.TOT,1.0)]
 tt=np.arange(len(mu))/SR; mu*=np.interp(tt,[x[0] for x in MK],[x[1] for x in MK])[:,None]
 e0=int((r.TOT-1.4)*SR); mu[e0:]*=np.linspace(1,0.0,len(mu)-e0)[:,None]
@@ -55,7 +55,7 @@ def loop(x,sec,xf=0.35):
     while len(o)<int(sec*SR)+n: o=np.concatenate([o[:-n],o[-n:]*(1-r_)+x[:n]*r_,x[n:]])
     return o[:int(sec*SR)]
 HK=[(0,1.0),(TB,1.0),(TB+0.05,1.35),(TB3-0.02,1.35),(TB3+0.05,1.0),(TD-0.02,1.0),(TD+0.05,0.7),(TD2,0.7),(TD2+0.05,0.5),(w(47)-0.05,0.5),(w(47)-0.02,0.0),(TE-0.02,0.0),(TE+0.3,0.8),(TF,1.0),
-    (TG-0.03,1.0),(TG+0.05,0.0),(TI-0.03,0.0),(TI+0.05,1.0),(TOFF,1.0),(TOFF+0.08,0.0),(r.TOT,0.0)]
+    (w(64)-0.1,1.0),(TG,0.0),(TI-0.03,0.0),(TI+0.05,1.0),(TOFF,1.0),(TOFF+0.08,0.0),(r.TOT,0.0)]
 hum=loop(rd(SX+'ambient/oven_hum.wav','lowpass=f=1400'),r.TOT); hum=hum/arms(hum.mean(1))*arms(st.mean(1))*10**(-27/20)
 fx[:len(hum)]+=hum*np.interp(np.arange(len(hum))/SR,[x[0] for x in HK],[x[1] for x in HK])[:,None]
 
@@ -88,7 +88,7 @@ for kk in range(int((w(24)-0.1)*100),int(TC*100)):
     if h!=prev and prev is not None and q-last>0.09: tick(q,kk,0.20,0.25); last=q
     prev=h
 # --- C. the client is closed, the sign goes out
-soft(TC,0.2); click(TCL-0.03,0.75,0.2); fast(TCL+0.1,0.2,-0.1); C.append((w(37)+0.03,FO+'n18_plug_pull.mp3',0.10,0.0)); thud(w(39)-0.02,3,0.22)
+soft(TC,0.2); click(TCL-0.03,0.75,0.2); fast(TCL+0.1,0.2,-0.1); C.append((w(39)+0.03,FO+'n18_plug_pull.mp3',0.10,0.0)); thud(w(39)+0.2,3,0.22)
 # --- D. the block hums till the morning; the plug; silence
 C.append((TD-0.15,SX+'ambient/s01_wind_howl.mp3',0.20,0.0,TD2-TD+0.35))
 for k_ in range(9): tick(TD+0.10+k_*0.13,k_,0.17,0.6*(-1)**k_)
@@ -96,10 +96,10 @@ soft(TD2,0.2); C.append((w(47)-0.06,FO+'n18_plug_pull.mp3',0.62,0.0)); thud(w(47
 fast(TD3+0.08,0.16); thud(TD3+0.42,3,0.26)
 # --- E. the morning: running to the monitor
 C.append((TE+0.0,LATCH,0.3,0.0)); soft(w(53),0.34); thud(w(54)+0.1,1,0.26); sign(w(55)+0.02,2,0.26)
-# --- F. Markus on the same tube
-C.append((TF-0.01,HQ+'hit_short.mp3',0.18,0.0)); fast(TF,0.2)
+# --- F. the same square: the phone rises in front of the old monitor, the monitor goes down
+soft(TF,0.2); soft(w(61)+0.05,0.32); thud(w(61)+0.28,3,0.28); C.append((w(64)-0.05,LATCH,0.26,0.0))
 # --- G. the phone rises, three steps, the game is closed, the seller stays
-soft(TG+0.05,0.32); thud(TG+0.3,3,0.26); sign(w(68)+0.02,1,0.28); tap(w(67)); tap(w(69)-0.02); C.append((w(71)+0.02,LATCH,0.34,0.25)); tap(w(72)); click(TX-0.02,0.55,0.1); fast(TX+0.1,0.2)
+soft(TG+0.05,0.26); sign(w(68)+0.02,1,0.28); tap(w(67)); tap(w(69)-0.02); C.append((w(71)+0.02,LATCH,0.34,0.25)); tap(w(72)); click(TX-0.02,0.55,0.1); fast(TX+0.1,0.2)
 soft(TG2+0.08,0.28); thud(TG2+0.12,2,0.22)
 # --- H. winter street, pocket
 C.append((TH-0.1,SX+'ambient/s01_wind_howl.mp3',0.16,0.0,TI-TH+0.25)); C.append((TH+0.02,HQ+'paper_swipe.mp3',0.22,0.1)); sign(w(84)-0.04,3,0.28,-0.1); C.append((w(84)+0.12,HQ+'coins_drop.mp3',0.13,-0.1))
