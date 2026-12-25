@@ -18,7 +18,7 @@ def area(loc,target,size,e,c,sy=None):
 tb=gltf('wooden_table_02'); bpy.context.view_layer.update(); mz=max(bb(o)[1][2] for o in tb if o.type=='MESH')
 for o in tb:
     if o.parent is None: o.location.z-=mz
-lean=math.radians(20 if scene in ('desk','side') else 68); root.rotation_euler=(-lean,0,0); root.location=(0,0,0); bpy.context.view_layer.update()
+KIT=scene.startswith('kitchen'); lean=math.radians(20 if scene in ('desk','side') else 24 if KIT else 68); root.rotation_euler=(-lean,0,0); root.location=(0,0,0); bpy.context.view_layer.update()
 lo=min((root.matrix_world@Vector((0,y*MM,-Hh/2*MM))).z for y in (f,T/2)); root.location.z=-lo+0.0004
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); COL.objects.link(co); S.camera=co; cam.lens=60; cam.sensor_width=36; cam.sensor_fit='HORIZONTAL'
 tea=gltf('tea_set_01'); keep=[]
@@ -38,12 +38,28 @@ if scene in ('desk','side'):
     co.location=(0.030,-0.262,0.088); tgt=Vector((0.001,0,0.035)); foc=0
     if scene=='side': co.location=(-0.150,-0.205,0.105); tgt=Vector((-0.004,0,0.035)); cam.lens=58
     area((-0.55,0.35,0.55),(0,0,0.03),0.22,4.2,(1,0.66,0.36)); area((0.7,0.9,0.7),(0,0,0),0.5,2.6,(0.32,0.52,1.0)); area((-0.35,-0.55,0.75),(0,0,0),0.6,0.35,(1,0.82,0.62),0.1)
+elif KIT:
+    from food import soup
+    soup(COL,(0.112,-0.146,0) if scene=='kitchen2' else (0.022,-0.158,0))
+    for n,x,y,rz in (('pot_enamel_01',-0.02,0.135,20),('vintage_electric_kettle',0.30,0.62,-40),('wooden_cutting_board',-0.36,0.42,25)):
+        g=gltf(n); e=bpy.data.objects.new(n,None); COL.objects.link(e)
+        for o in g:
+            if o.parent is None: o.parent=e
+        e.location=(x,y,0); e.rotation_euler=(0,0,math.radians(rz))
+    for o in keep: o.hide_render=True
+    if scene=='kitchen3': co.location=(-0.050,-0.330,0.190); tgt=Vector((0.012,-0.110,0.020)); cam.lens=70      # the soup in focus, the phone behind it
+    elif scene=='kitchen': co.location=(0.002,-0.375,0.345); tgt=Vector((0.002,-0.066,0.0)); cam.lens=84
+    else: co.location=(0.120,-0.325,0.235); tgt=Vector((0.010,-0.040,0.020)); cam.lens=76
+    area((-0.60,0.25,0.60),(0,0,0.03),0.25,6.5,(1,0.72,0.42)); cool=area((0.6,0.8,0.7),(0,0,0),0.5,3.0,(0.42,0.60,1.0)); cool=cool or bpy.context.scene.objects[-1]
+    if scene=='kitchen3': [setattr(o,'visible_glossy',False) for o in bpy.data.objects if o.type=='LIGHT' and (o.location-Vector((0.6,0.8,0.7))).length<1e-3]      # no blue mirror on the broth
+    area((0.25,-0.75,0.8),(0,-0.1,0),0.5,1.6,(1,0.86,0.68),0.3)
 else:
     co.location=(0.018,-0.19,0.255); tgt=Vector((0,0.0,0.01)); cam.lens=62
     for o in keep: o.parent=None; o.location+=Vector((0.10-0.1535,0.17-(0.19 if 'saucer' in o.name else -0.05),0.004 if 'cup' in o.name else 0.001))
     area((-0.75,0.10,0.35),(0,0,0),0.2,4.5,(1,0.66,0.36)); area((0.8,0.15,0.5),(0,0,0),0.5,1.8,(0.35,0.55,1.0))
 co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler(); cam.shift_y=-0.12 if scene in ('desk','side') else 0
-bpy.context.view_layer.update(); cam.dof.use_dof=True; cam.dof.focus_distance=(co.location-root.matrix_world.translation).length; cam.dof.aperture_fstop=5.6
+bpy.context.view_layer.update(); cam.dof.use_dof=True; cam.dof.focus_distance=(co.location-root.matrix_world.translation).length; cam.dof.aperture_fstop=9 if KIT else 5.6
+if scene=='kitchen3': cam.dof.focus_distance=(co.location-Vector((0.015,-0.165,0.04))).length; cam.dof.aperture_fstop=8
 Wd=bpy.data.worlds.new('w'); S.world=Wd; Wd.use_nodes=True; nt=Wd.node_tree; e=nt.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(A+'cabin.hdr'); bg=nt.nodes['Background']; nt.links.new(e.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=0.07
 mp=nt.nodes.new('ShaderNodeMapping'); tc=nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Generated'],mp.inputs[0]); nt.links.new(mp.outputs[0],e.inputs[0]); mp.inputs['Rotation'].default_value=(0,0,math.radians(float(os.environ.get('ROT','0'))))
 r=S.render; r.engine='CYCLES'; r.resolution_x=1080; r.resolution_y=1920; r.resolution_percentage=pct; c=S.cycles; c.samples=spp; c.use_denoising=True; c.device='CPU'; c.max_bounces=6; r.threads_mode='AUTO'; S.view_settings.view_transform='Standard'; r.use_persistent_data=True

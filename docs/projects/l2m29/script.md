@@ -1,4 +1,4 @@
-# l2m29 «Кто пойдёт будить?» (Баюм) — сценарий (ждёт утверждения Markus)
+# l2m29 «Кто пойдёт будить?» (Баюм) — сценарий (утверждён Markus 25.12.2026)
 
 Чтобы начать бой с этим боссом, один из вас, скорее всего, умрёт. И пойдёт он туда сам.
 
@@ -22,3 +22,8 @@
 - Легенда (император, башня ради вечной жизни, пленник собственной башни): https://wiki.l2db.club/classic/Tower%20of%20Insolence.html и https://predator.ge/en/news/from-bonfire-myths-to-empire
 - Статуя, архангелы, закрытый вход: https://l2syndicate.com/en/guides/baium
 - Башня Дерзости (Tower of Insolence) на мобильной карте: `docs/footage/rec1218/world_map.mp4`. Есть ли на L2Meta сам Баюм, не проверено, в ролике этого не утверждаем.
+
+## Футаж
+- Баюм крупно (0–21,5 с, верхняя часть кадра без титров): TikTok @brabosclub.oficial, https://www.tiktok.com/@brabosclub.oficial/video/7390504483815427333
+- Рейд на Баюма: TikTok @l2eirin, https://www.tiktok.com/@l2eirin/video/7541850341474602262; лестница Башни Дерзости: https://www.tiktok.com/@l2eirin/video/7541523037544385814
+- «Каменная статуя» — тот же кадр Баюма без цвета (`stone()` в `b/kit3.py`), цвет возвращается, когда его будят.
