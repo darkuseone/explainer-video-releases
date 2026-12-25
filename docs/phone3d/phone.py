@@ -1,0 +1,68 @@
+# A true-size iPhone Pro (149.6 x 71.5 x 8.25 mm) in landscape, on a desk. Cycles passes for compositing footage:
+#  <out>_off.exr   the scene, screen dark (glass reflections)      <out>_lit.exr  only the light of a white screen
+#  <out>_mask.png  screen coverage (corners, island, focus blur)   <out>.json     4 screen corners in px (TL,TR,BR,BL)
+import bpy,sys,math,json,os
+from mathutils import Vector,Euler,Matrix
+from bpy_extras.object_utils import world_to_camera_view
+A=os.environ.get('ASSETS',os.path.abspath('assets'))+'/'; MM=0.001
+scene,out,pct,spp=sys.argv[1],os.path.abspath(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4])
+bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; COL=S.collection
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from model import *
+P_=build(); root,scr,f,SW,SH,Hh,T=[P_[k] for k in ('root','screen','f','SW','SH','Hh','T')]
+def gltf(n):
+    b=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=A+f'{n}/{n}.gltf'); return [o for o in bpy.data.objects if o not in b]
+def bb(o): c=[o.matrix_world@Vector(v) for v in o.bound_box]; return [min(p[i] for p in c) for i in range(3)],[max(p[i] for p in c) for i in range(3)]
+def area(loc,target,size,e,c,sy=None):
+    l=bpy.data.lights.new('l','AREA'); l.energy=e; l.color=c; l.size=size; l.shape='RECTANGLE'; l.size_y=sy or size; o=bpy.data.objects.new('l',l); COL.objects.link(o); o.location=loc; o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
+# desk
+tb=gltf('wooden_table_02'); bpy.context.view_layer.update(); mz=max(bb(o)[1][2] for o in tb if o.type=='MESH')
+for o in tb:
+    if o.parent is None: o.location.z-=mz
+lean=math.radians(20 if scene in ('desk','side') else 68); root.rotation_euler=(-lean,0,0); root.location=(0,0,0); bpy.context.view_layer.update()
+lo=min((root.matrix_world@Vector((0,y*MM,-Hh/2*MM))).z for y in (f,T/2)); root.location.z=-lo+0.0004
+cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); COL.objects.link(co); S.camera=co; cam.lens=60; cam.sensor_width=36; cam.sensor_fit='HORIZONTAL'
+tea=gltf('tea_set_01'); keep=[]
+for o in tea:
+    if o.type=='MESH' and o.name.split('tea_set_01_')[-1] in ('cup_small_01','saucer_circular_04'): keep.append(o)
+    elif o.type=='MESH': o.hide_render=True
+bk=gltf('book_encyclopedia_set_01')
+for o in bk:
+    if o.type=='MESH': o.hide_render=True
+if scene in ('desk','side'):
+    # two books lying behind the phone hold it; a cup of tea to the right, out of focus
+    for i,(n,rz) in enumerate((('17',3),('18',-5))):
+        o=next(q for q in bk if q.name.endswith('book'+n)); o.hide_render=False; mn,mx=bb(o); c=Vector([(a+b)/2 for a,b in zip(mn,mx)]); M=o.matrix_world.copy(); th=mx[0]-mn[0]
+        z=0.018+0.036*0 if i==0 else 0.0365+th/2; R_=Euler((0,0,math.radians(rz))).to_matrix().to_4x4()@Euler((0,math.pi/2,0)).to_matrix().to_4x4()@Euler((math.pi/2,0,0)).to_matrix().to_4x4()
+        o.parent=None; o.matrix_world=Matrix.Translation((0.012,0.124 if i==0 else 0.128,th/2+0.0005 if i==0 else 0.037+th/2))@Euler((0,0,math.radians(rz))).to_matrix().to_4x4()@Euler((0,math.pi/2,0)).to_matrix().to_4x4()@Matrix.Translation(-c)@M
+    for o in keep: o.parent=None; o.location+=Vector((0.105-0.1535,0.30-(0.19 if 'saucer' in o.name else -0.05),0.004 if 'cup' in o.name else 0.001))
+    co.location=(0.030,-0.262,0.088); tgt=Vector((0.001,0,0.035)); foc=0
+    if scene=='side': co.location=(-0.150,-0.205,0.105); tgt=Vector((-0.004,0,0.035)); cam.lens=58
+    area((-0.55,0.35,0.55),(0,0,0.03),0.22,4.2,(1,0.66,0.36)); area((0.7,0.9,0.7),(0,0,0),0.5,2.6,(0.32,0.52,1.0)); area((-0.35,-0.55,0.75),(0,0,0),0.6,0.35,(1,0.82,0.62),0.1)
+else:
+    co.location=(0.018,-0.19,0.255); tgt=Vector((0,0.0,0.01)); cam.lens=62
+    for o in keep: o.parent=None; o.location+=Vector((0.10-0.1535,0.17-(0.19 if 'saucer' in o.name else -0.05),0.004 if 'cup' in o.name else 0.001))
+    area((-0.75,0.10,0.35),(0,0,0),0.2,4.5,(1,0.66,0.36)); area((0.8,0.15,0.5),(0,0,0),0.5,1.8,(0.35,0.55,1.0))
+co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler(); cam.shift_y=-0.12 if scene in ('desk','side') else 0
+bpy.context.view_layer.update(); cam.dof.use_dof=True; cam.dof.focus_distance=(co.location-root.matrix_world.translation).length; cam.dof.aperture_fstop=5.6
+Wd=bpy.data.worlds.new('w'); S.world=Wd; Wd.use_nodes=True; nt=Wd.node_tree; e=nt.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(A+'cabin.hdr'); bg=nt.nodes['Background']; nt.links.new(e.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=0.07
+mp=nt.nodes.new('ShaderNodeMapping'); tc=nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Generated'],mp.inputs[0]); nt.links.new(mp.outputs[0],e.inputs[0]); mp.inputs['Rotation'].default_value=(0,0,math.radians(float(os.environ.get('ROT','0'))))
+r=S.render; r.engine='CYCLES'; r.resolution_x=1080; r.resolution_y=1920; r.resolution_percentage=pct; c=S.cycles; c.samples=spp; c.use_denoising=True; c.device='CPU'; c.max_bounces=6; r.threads_mode='AUTO'; S.view_settings.view_transform='Standard'; r.use_persistent_data=True
+def go(p,fmt='OPEN_EXR'):
+    r.image_settings.file_format=fmt; r.image_settings.color_mode='RGB'
+    if fmt=='OPEN_EXR': r.image_settings.color_depth='16'
+    r.filepath=p; bpy.ops.render.render(write_still=True)
+b=root.matrix_world; px=[]
+for sx,sz in ((-1,1),(1,1),(1,-1),(-1,-1)):
+    v=world_to_camera_view(S,co,b@Vector((sx*SW/2*MM,(f-0.15)*MM,sz*SH/2*MM))); px.append((v.x*1080,(1-v.y)*1920))
+json.dump(px,open(out+'.json','w')); print('CORNERS',px)
+go(out+'_off.exr')
+EM=bpy.data.materials.new('em'); EM.use_nodes=True; n=EM.node_tree; n.nodes.clear(); em=n.nodes.new('ShaderNodeEmission'); mo=n.nodes.new('ShaderNodeOutputMaterial'); n.links.new(em.outputs[0],mo.inputs[0]); em.inputs[1].default_value=1.0
+scr.data.materials[0]=EM; bg.inputs[1].default_value=0
+for o in bpy.data.objects:
+    if o.type=='LIGHT': o.hide_render=True
+go(out+'_lit.exr')
+BL=bpy.data.materials.new('bl'); BL.use_nodes=True; n=BL.node_tree; n.nodes.clear(); h=n.nodes.new('ShaderNodeEmission'); h.inputs[1].default_value=0; mo=n.nodes.new('ShaderNodeOutputMaterial'); n.links.new(h.outputs[0],mo.inputs[0])
+for o in bpy.data.objects:
+    if o.type in ('MESH','CURVE') and o is not scr:
+        for s in o.material_slots: s.material=BL
+c.max_bounces=0; c.use_denoising=False; c.samples=max(64,spp); go(out+'_mask.exr')
