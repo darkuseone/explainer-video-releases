@@ -6,6 +6,7 @@ from mathutils import Vector,Euler,Matrix
 from bpy_extras.object_utils import world_to_camera_view
 A=os.environ.get('ASSETS',os.path.abspath('assets'))+'/'; MM=0.001
 scene,out,pct,spp=sys.argv[1],os.path.abspath(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4])
+DESK=scene in ('desk','side','close','right')
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; COL=S.collection
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from model import *
 P_=build(); root,scr,f,SW,SH,Hh,T=[P_[k] for k in ('root','screen','f','SW','SH','Hh','T')]
@@ -18,7 +19,7 @@ def area(loc,target,size,e,c,sy=None):
 tb=gltf('wooden_table_02'); bpy.context.view_layer.update(); mz=max(bb(o)[1][2] for o in tb if o.type=='MESH')
 for o in tb:
     if o.parent is None: o.location.z-=mz
-KIT=scene.startswith('kitchen'); lean=math.radians(20 if scene in ('desk','side') else 24 if KIT else 68); root.rotation_euler=(-lean,0,0); root.location=(0,0,0); bpy.context.view_layer.update()
+KIT=scene.startswith('kitchen'); lean=math.radians(20 if DESK else 24 if KIT else 68); root.rotation_euler=(-lean,0,0); root.location=(0,0,0); bpy.context.view_layer.update()
 lo=min((root.matrix_world@Vector((0,y*MM,-Hh/2*MM))).z for y in (f,T/2)); root.location.z=-lo+0.0004
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); COL.objects.link(co); S.camera=co; cam.lens=60; cam.sensor_width=36; cam.sensor_fit='HORIZONTAL'
 tea=gltf('tea_set_01'); keep=[]
@@ -28,7 +29,7 @@ for o in tea:
 bk=gltf('book_encyclopedia_set_01')
 for o in bk:
     if o.type=='MESH': o.hide_render=True
-if scene in ('desk','side'):
+if DESK:
     # two books lying behind the phone hold it; a cup of tea to the right, out of focus
     for i,(n,rz) in enumerate((('17',3),('18',-5))):
         o=next(q for q in bk if q.name.endswith('book'+n)); o.hide_render=False; mn,mx=bb(o); c=Vector([(a+b)/2 for a,b in zip(mn,mx)]); M=o.matrix_world.copy(); th=mx[0]-mn[0]
@@ -37,6 +38,8 @@ if scene in ('desk','side'):
     for o in keep: o.parent=None; o.location+=Vector((0.105-0.1535,0.30-(0.19 if 'saucer' in o.name else -0.05),0.004 if 'cup' in o.name else 0.001))
     co.location=(0.030,-0.262,0.088); tgt=Vector((0.001,0,0.035)); foc=0
     if scene=='side': co.location=(-0.150,-0.205,0.105); tgt=Vector((-0.004,0,0.035)); cam.lens=58
+    if scene=='close': co.location=(0.016,-0.165,0.066); tgt=Vector((0.004,0,0.034)); cam.lens=60      # the screen is wider than the frame: windows and lists are readable
+    if scene=='right': co.location=(0.150,-0.225,0.085); tgt=Vector((0.012,0,0.034)); cam.lens=58
     area((-0.55,0.35,0.55),(0,0,0.03),0.22,4.2,(1,0.66,0.36)); area((0.7,0.9,0.7),(0,0,0),0.5,2.6,(0.32,0.52,1.0)); area((-0.35,-0.55,0.75),(0,0,0),0.6,0.35,(1,0.82,0.62),0.1)
 elif KIT:
     from food import soup
@@ -57,8 +60,8 @@ else:
     co.location=(0.018,-0.19,0.255); tgt=Vector((0,0.0,0.01)); cam.lens=62
     for o in keep: o.parent=None; o.location+=Vector((0.10-0.1535,0.17-(0.19 if 'saucer' in o.name else -0.05),0.004 if 'cup' in o.name else 0.001))
     area((-0.75,0.10,0.35),(0,0,0),0.2,4.5,(1,0.66,0.36)); area((0.8,0.15,0.5),(0,0,0),0.5,1.8,(0.35,0.55,1.0))
-co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler(); cam.shift_y=-0.12 if scene in ('desk','side') else 0
-bpy.context.view_layer.update(); cam.dof.use_dof=True; cam.dof.focus_distance=(co.location-root.matrix_world.translation).length; cam.dof.aperture_fstop=9 if KIT else 5.6
+co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler(); cam.shift_y=0.10 if scene=='close' else -0.12 if DESK else 0
+bpy.context.view_layer.update(); cam.dof.use_dof=True; cam.dof.focus_distance=(co.location-root.matrix_world.translation).length; cam.dof.aperture_fstop=9 if KIT else 11 if scene=='close' else 5.6
 if scene=='kitchen3': cam.dof.focus_distance=(co.location-Vector((0.015,-0.165,0.04))).length; cam.dof.aperture_fstop=8
 Wd=bpy.data.worlds.new('w'); S.world=Wd; Wd.use_nodes=True; nt=Wd.node_tree; e=nt.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(A+'cabin.hdr'); bg=nt.nodes['Background']; nt.links.new(e.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=0.07
 mp=nt.nodes.new('ShaderNodeMapping'); tc=nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Generated'],mp.inputs[0]); nt.links.new(mp.outputs[0],e.inputs[0]); mp.inputs['Rotation'].default_value=(0,0,math.radians(float(os.environ.get('ROT','0'))))
