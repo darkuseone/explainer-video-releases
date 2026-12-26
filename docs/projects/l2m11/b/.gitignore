@@ -1,0 +1,7 @@
+shots/
+parts/
+__pycache__/
+mix_pre.wav
+mix.wav
+build.log
+chk/
