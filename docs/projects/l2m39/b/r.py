@@ -120,7 +120,7 @@ def sc():
         else: s,r_=PR,0
         if s and set(s)=={'9'}: n=len(s); s=' '.join(filter(None,[s[:n%3]]+[s[n%3+i*3:n%3+i*3+3] for i in range(n//3)]))
         return dlg(s,r_,int(t*3)%2 if t<w(48) else 1)
-    def a8(t): f,M=scene(t,T(42),T(59),(1.25,0.35,0.55),(1.35,0.35,0.55),ph=0.74,walk=crowd(t,3,21,4),k=0.30); b=to_img(f); u=eout((t-T(42))/0.22); sx=9*math.sin(t*75) if w(55)+0.1<t<w(55)+0.45 else 0; put(b,dl(t),540+sx,(600 if t<BAN[0]+BAN[1] else lerp(600,720,ez((t-BAN[0]-BAN[1])/0.3)))+50*(1-u),u); return b
+    def a8(t): f,M=scene(t,T(42),T(59),(1.25,0.35,0.55),(1.35,0.35,0.55),ph=0.74,walk=crowd(t,3,21,4),k=0.30); b=to_img(f); u=eout((t-T(42))/0.22); sx=9*math.sin(t*75) if w(55)+0.1<t<w(55)+0.45 else 0; put(b,dl(t),540+sx,600+50*(1-u),u); return b
     def a9(t): f,M=scene(t,T(59),T(62),(1.75,0.24,0.50),(1.95,0.24,0.49),ph=0.74,k=0.75,shake=7*math.exp(-max(0,t-w(59))*6)); b=to_img(f); s=lerp(1.5,1.0,eout((t-T(59))/0.16)); money(b,PR,520,int(150*s)); return b
     SIT=w(63)-0.02
     def seat(t,t0): d=t-t0; return dict(me=0.0) if d<0 else dict(me=1.0,sq=1-0.16*math.exp(-d*7)*math.cos(d*22))
@@ -159,7 +159,7 @@ def sc():
             (T(112),a17,L),(T(116),a18,L),(T(119),a19,L),(T(125),a20,L),(T(126),a21,L),(T(130),a22,L),(T(136),a23,L),(T(142),a24,L)]
 v.WD=json.load(open(B+'../v/words.json')); BAN=(w(42)+0.10,3.55)
 setup(B,sc,KEY,0.75); AV0,TOT,NF=v.AV0,v.TOT,v.NF
-v.tops=((c(18)+0.05,c(62),'2006'),(c(112),c(125),'2026'))
+v.tops=((c(18)+0.05,c(25)-0.02,'2006'),(c(31)+0.05,c(62),'2006'),(c(112),c(125),'2026'))
 MARK=((w(64)+0.1,3.4),(c(112)+0.25,3.3))
 _s0=kit.story
 def story(t): b=_s0(t); wm.draw(b,t,MARK); banner.draw(b,t,*BAN,lambda u:scr('p_run',u,5.0)); return b
