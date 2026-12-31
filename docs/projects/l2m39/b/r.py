@@ -97,6 +97,8 @@ def metro(f,t):
     o=0
     for i,(per,wd,k) in enumerate(((0.62,0.16,0.85),(0.62,0.05,0.5))): u=((t+i*0.11)%per)/per; x=lerp(-700,W+700,u); o=o+k*np.exp(-((_ty[1]-x+0.35*(_ty[0]-900))/(W*wd))**2)
     return f*(0.62+1.15*o[...,None]*np.array((1.0,0.86,0.66),np.float32))+0.010*o[...,None]*np.array((1.0,0.8,0.55),np.float32)
+def shook(f,t,q,a=16):                                                                # like kit5.shook, but the edge is replicated instead of wrapped round
+    d=t-q; return cv2.warpAffine(f,np.float32([[1,0,int(a*math.exp(-d*5)*math.cos(t*83))],[0,1,int(a*math.exp(-d*5)*math.sin(t*70))]]),(f.shape[1],f.shape[0]),borderMode=cv2.BORDER_REPLICATE) if 0<=d<1 else f
 def jolt(b,t): q=3.2*math.sin(t*19)*(0.5+0.5*math.sin(t*2.3)); return Image.fromarray(np.roll(np.asarray(b),(int(round(q)),int(round(1.6*math.sin(t*13)))),(0,1)))
 def sc():
     L=1400; T=c; lap=lambda t,a,b_: cl((t-a)/(b_-a))
