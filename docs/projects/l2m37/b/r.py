@@ -199,7 +199,7 @@ def photos(t,s):
     return o
 def board(t):
     s=camera(t); a=camera(t-0.010); b_=camera(t+0.010); Ma,Mb=wall.homo(a),wall.homo(b_); I=np.linalg.inv(wall.homo(s)); d=max(math.dist(wall.pt(Ma,*wall.pt(I,x,y)),wall.pt(Mb,*wall.pt(I,x,y))) for x,y in ((540,960),(100,200),(980,1750)))
-    n=1 if d<3 else min(20,2+int(d/11)); half=d>70; ph_=photos(t,s); ink=[(i,u,v_,ro,D_,sc,cl((t-t0)/dd),col,wd) for i,u,v_,ro,D_,sc,t0,dd,col,wd in INK() if t>t0 and near(i,s,1.4)]; th=[(*x[:4],ez((t-x[4])/x[5])) for x in THR() if t>x[4]]; sp=[]
+    n=1 if d<3 else min(10,2+int(d/11)); half=d>70; m=1 if n<2 else max(1,math.ceil(d*1.1/(n-1)/3.5)); ph_=photos(t,s); ink=[(i,u,v_,ro,D_,sc,cl((t-t0)/dd),col,wd) for i,u,v_,ro,D_,sc,t0,dd,col,wd in INK() if t>t0 and near(i,s,1.4)]; th=[(*x[:4],ez((t-x[4])/x[5])) for x in THR() if t>x[4]]; sp=[]
     tk=w(57)-0.16
     if t>=tk and near('pw',s): x,y=loc('pw',205,-300); sp.append((sticky(),x,y,-7,0.92,1-ez((t-tk)/0.16)))
     tn=w(131)
@@ -211,6 +211,10 @@ def board(t):
     for k in range(n):
         q=camera(t+(k/(n-1)-0.5)*0.022) if n>1 else s; f=WL().render(q,light(t,q),ph_,ink,th,sp,half)
         if ink2: f=over(f,q,ink2,t,half)
+        if m>1:      # the gaps between the rendered moments are filled by re-projection, so a fast flight is a smooth streak and not a comb
+            h_,w2=f.shape[:2]; g=0; I_=np.linalg.inv(wall.homo(q,w2,h_))
+            for j in range(m): qj=camera(t+((k+(j+0.5)/m-0.5)/(n-1)-0.5)*0.022); g=g+cv2.warpPerspective(f,wall.homo(qj,w2,h_)@I_,(w2,h_),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+            f=g/m
         acc=acc+f
     f=acc/n
     if half: f=cv2.resize(f,(W,H),interpolation=cv2.INTER_CUBIC)
@@ -233,13 +237,25 @@ BAN=(w(33)-0.10,3.55)
 setup(B,sc,KEY,0.55); AV0,TOT,NF=v.AV0,v.TOT,v.NF
 MARK=((w(12)+0.55,3.3),(w(131)+0.75,3.3))
 _s0=kit.story
-@functools.lru_cache(maxsize=8)
-def _band(cy):
-    yy,xx=np.mgrid[0:H,0:W].astype(np.float32); m=np.exp(-(np.abs(yy-cy)/64)**2.6)*np.exp(-(np.abs(xx-540)/560)**6); P=np.zeros((H,W,4),np.uint8); P[...,:3]=(24,13,8); P[...,3]=(m*150).astype(np.uint8); return Image.fromarray(P,'RGBA')
+@functools.lru_cache(maxsize=32)
+def _band(cy,x0,x1,k):
+    """soft shadow exactly under the words that are on screen"""
+    yy,xx=np.mgrid[0:H,0:W].astype(np.float32); dx=np.maximum(0,np.maximum(x0-xx,xx-x1)); m=np.exp(-(np.abs(yy-cy)/62)**2.4)*np.exp(-(dx/46)**2); P=np.zeros((H,W,4),np.uint8); P[...,:3]=(24,13,8); P[...,3]=(m*k*1.5).astype(np.uint8); return Image.fromarray(P,'RGBA')
+def band(b,t):
+    cy=R.CY_[max((x for x in v.SC if x[0]<=t+1e-9),key=lambda x:x[0])[1]]; f=D.LORA(R.CAPS); sp=f.getlength(' ')
+    for t0,t1,g in R.GROUPS:
+        if not t0<=t<t1: continue
+        W_=[f.getlength(x[2]) for x in g]; tw=sum(W_)+sp*(len(g)-1); z=min(1.0,980/tw); x=W/2-tw*z/2; xe=x
+        for (a,_,_s),l in zip(g,W_):
+            if t>=a-0.03: xe+=(l+sp)*z*ez(min(1,(t-a+0.03)/0.16))
+        k=min(1,(t-g[0][0]+0.03)/0.1)*min(1,(t1-t)/0.08)
+        if xe>x and k>0: return Image.alpha_composite(b,_band(cy,int(x),int(xe-sp*z),int(k*100)))
+        break
+    return b
 def story(t):
     b=_s0(t)
     for a,z in ((w(27)-0.12,w(36)-0.1),(w(79)-0.1,w(101)-0.1)):      # white words on white paper: a soft shadow under the caption
-        if a<=t<z: cy=R.CY_[max((x for x in v.SC if x[0]<=t+1e-9),key=lambda x:x[0])[1]]; b=Image.alpha_composite(b,_band(cy))
+        if a<=t<z: b=band(b,t)
     wm.draw(b,t,MARK); banner.draw(b,t,*BAN,lambda u:scr('p_run',u,5.0)); return b
 kit.story=story
 def cover_img():
