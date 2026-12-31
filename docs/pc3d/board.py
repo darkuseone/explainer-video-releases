@@ -1,6 +1,6 @@
 # A 2006 desk: beige keyboard with F1 held down by a match, a 17" CRT behind it. Cycles passes, same idea as ../phone3d/phone.py:
 #  <out>_off.exr night room, tube dark   <out>_day.exr morning, tube dark   <out>_lit.exr light of a white tube only   <out>_mask.exr tube coverage   <out>.json tube corners TL,TR,BR,BL
-# usage: ASSETS=<dir> python3 board.py <macro|wide|top> <none|match|coin|pick> <out> <percent> <samples> [passes, default off,lit,mask] [0..1: how far the thing is pushed in]
+# usage: ASSETS=<dir> python3 board.py <macro|wide|top> <none|match|coin|pick|dad> <out> <percent> <samples> [passes, default off,lit,mask] [0..1: how far the thing is pushed in]
 import bpy,sys,math,json,os
 from mathutils import Vector,Euler,Matrix
 from bpy_extras.object_utils import world_to_camera_view
@@ -87,6 +87,14 @@ elif thing=='pick':
 elif thing=='coin':
     bpy.ops.mesh.primitive_cylinder_add(vertices=128,radius=10.25*MM,depth=1.5*MM); b=bpy.context.object; b.data.materials.append(COINM); bv=b.modifiers.new('b','BEVEL'); bv.width=0.25*MM; bv.segments=3; b.parent=KB; b.location=((gx+0.2)*MM,(FY+0.8)*MM,(ZP+11.3+up)*MM); b.rotation_euler=(math.radians(90),0,math.radians(90-9)); b.rotation_euler=(Euler((0,math.radians(90),0)).to_matrix()@Euler((0,0,0)).to_matrix()).to_euler()
     for r in (9.2,): bpy.ops.mesh.primitive_torus_add(major_radius=r*MM,minor_radius=0.35*MM,major_segments=128,minor_segments=12); t=bpy.context.object; t.data.materials.append(COINM); t.parent=b; t.location=(0,0,-0.7*MM)
+if thing=='dad':
+    # somebody older was here: glasses and a cup of tea in front of the keyboard (l2m37)
+    sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../phone3d')); from props import spectacles
+    spectacles(A,(0.035,-0.165,0.0),math.radians(168)); n0=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=A+'tea_set_01/tea_set_01.gltf'); bpy.context.view_layer.update()
+    for o in [o for o in bpy.data.objects if o not in n0 and o.type=='MESH']:
+        k=o.name.split('tea_set_01_')[-1]
+        if k in ('cup_small_01','saucer_circular_04'): c_=[o.matrix_world@Vector(v) for v in o.bound_box]; mx_=o.matrix_world.copy(); o.parent=None; o.matrix_world=Matrix.Translation((0.205-sum(p.x for p in c_)/8,-0.165-sum(p.y for p in c_)/8,(0.004 if k[0]=='c' else 0.0)-min(p.z for p in c_)))@mx_
+        else: o.hide_render=True
 # ---------- the tube ----------
 MY,MZ=215,82; SW,SH=322,242
 MO=bpy.data.objects.new('mon',None); COL.objects.link(MO); MO.location=(0.105,MY*MM,(MZ+SH/2)*MM); MO.rotation_euler=(math.radians(-4),0,math.radians(-3))
@@ -116,6 +124,7 @@ cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); COL.objects.lin
 f1=Vector((0,FY*MM,0.034))
 if scene=='macro': co.location=(-0.040,-0.085,0.078); tgt=Vector((0.012,0.045,0.057)); cam.lens=44; foc=Vector((0.006,FY*MM,0.036)); fs=9; cam.shift_y=0.0
 elif scene=='top': co.location=(0.030,-0.052,0.150); tgt=Vector((0.008,0.034,0.026)); cam.lens=62; foc=f1; fs=8
+elif thing=='dad': co.location=(0.030,-0.520,0.300); tgt=Vector((0.098,0.110,0.118)); cam.lens=38; foc=Vector((0.10,0.12,0.15)); fs=8
 else: co.location=(0.000,-0.430,0.345); tgt=Vector((0.112,0.110,0.105)); cam.lens=36; foc=Vector((0.06,0.16,0.12)); fs=5.6
 co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler(); cam.dof.focus_distance=(foc-co.location).length; cam.dof.aperture_fstop=fs; cam.clip_start=0.005
 Wd=bpy.data.worlds.new('w'); S.world=Wd; Wd.use_nodes=True; nt=Wd.node_tree; e=nt.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(A+'cabin.hdr'); bg=nt.nodes['Background']; nt.links.new(e.outputs[0],bg.inputs[0]); mp=nt.nodes.new('ShaderNodeMapping'); tc=nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Generated'],mp.inputs[0]); nt.links.new(mp.outputs[0],e.inputs[0]); mp.inputs['Rotation'].default_value=(0,0,math.radians(float(os.environ.get('ROT','0'))))

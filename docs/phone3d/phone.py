@@ -6,7 +6,7 @@ from mathutils import Vector,Euler,Matrix
 from bpy_extras.object_utils import world_to_camera_view
 A=os.environ.get('ASSETS',os.path.abspath('assets'))+'/'; MM=0.001
 scene,out,pct,spp=sys.argv[1],os.path.abspath(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4])
-DESK=scene in ('desk','side','close','right')
+DESK=scene in ('desk','side','close','right','sofa')
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; COL=S.collection
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from model import *
 P_=build(); root,scr,f,SW,SH,Hh,T=[P_[k] for k in ('root','screen','f','SW','SH','Hh','T')]
@@ -40,6 +40,31 @@ if DESK:
     if scene=='side': co.location=(-0.150,-0.205,0.105); tgt=Vector((-0.004,0,0.035)); cam.lens=58
     if scene=='close': co.location=(0.016,-0.165,0.066); tgt=Vector((0.004,0,0.034)); cam.lens=60      # the screen is wider than the frame: windows and lists are readable
     if scene=='right': co.location=(0.150,-0.225,0.085); tgt=Vector((0.012,0,0.034)); cam.lens=58
+    if scene=='sofa':
+        # evening on the sofa: a knitted blanket, two cushions behind the phone, the glasses of l2m37 beside it
+        for o in list(tb)+list(bk)+list(tea):
+            if o.type=='MESH': o.hide_render=True
+        import numpy as np
+        from props import spectacles
+        def cloth(name,x0,x1,y0,y1,z,amp,tex,rep,seed,n=150,fold=0.0):
+            r_=np.random.RandomState(seed); ph=r_.rand(10)*6.28; fr=r_.uniform(9,34,(10,2))*r_.choice((-1,1),(10,2)); V=[];F=[];U_=[]
+            for j in range(n+1):
+                for i in range(n+1):
+                    x,y=x0+(x1-x0)*i/n,y0+(y1-y0)*j/n; h=sum(math.sin(fr[k][0]*x+fr[k][1]*y+ph[k]) for k in range(10))/10; near=min(1,max(0,(math.hypot(x/0.10,(y-0.0)/0.035)-0.9)/1.0)); V.append((x,y,z+amp*h*near-0.0005+fold*max(0,y-0.10)**1.6)); U_.append((x*rep,y*rep))
+            for j in range(n):
+                for i in range(n): q=j*(n+1)+i; F.append((q,q+1,q+n+2,q+n+1))
+            me=bpy.data.meshes.new(name); me.from_pydata(V,[],F); l=me.uv_layers.new()
+            for lo_ in me.loops: l.data[lo_.index].uv=U_[lo_.vertex_index]
+            me.polygons.foreach_set('use_smooth',[True]*len(F)); o=bpy.data.objects.new(name,me); COL.objects.link(o); m=bpy.data.materials.new(name); m.use_nodes=True; t=m.node_tree; p_=t.nodes['Principled BSDF']; p_.inputs['Specular IOR Level'].default_value=0.15; p_.inputs['Sheen Weight'].default_value=0.25
+            im=t.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(A+tex+'_diff.jpg'); hs=t.nodes.new('ShaderNodeMixRGB'); hs.blend_type='MULTIPLY'; hs.inputs[0].default_value=1; hs.inputs[2].default_value=(0.95,0.60,0.40,1); t.links.new(im.outputs[0],hs.inputs[1]); t.links.new(hs.outputs[0],p_.inputs['Base Color'])
+            nm=t.nodes.new('ShaderNodeTexImage'); nm.image=bpy.data.images.load(A+tex+'_nor.jpg'); nm.image.colorspace_settings.name='Non-Color'; nn=t.nodes.new('ShaderNodeNormalMap'); nn.inputs[0].default_value=1.0; t.links.new(nm.outputs[0],nn.inputs[1]); t.links.new(nn.outputs[0],p_.inputs['Normal']); p_.inputs['Roughness'].default_value=0.95; me.materials.append(m); return o
+        cloth('blanket',-0.6,0.6,-0.34,0.75,0.0,0.007,'gingham_check',6.0,3)
+        pl=gltf('throw_pillows_01'); bpy.context.view_layer.update(); print('PILLOWS',[(o.name,[round(v,2) for v in bb(o)[0]+bb(o)[1]]) for o in pl if o.type=='MESH'])
+        e=bpy.data.objects.new('pl',None); COL.objects.link(e)
+        for o in pl:
+            if o.parent is None: o.parent=e
+        ms=[o for o in pl if o.type=='MESH']; mn=[min(bb(o)[0][i] for o in ms) for i in range(3)]; mx=[max(bb(o)[1][i] for o in ms) for i in range(3)]; e.scale=(0.62,)*3; e.location=(-(mn[0]+mx[0])/2*0.62+0.02,0.075-mn[1]*0.62,-mn[2]*0.62-0.02)
+        spectacles(A,(0.012,-0.150,0.006),math.radians(172),0.0); co.location=(0.016,-0.330,0.215); tgt=Vector((0.004,-0.020,0.012)); cam.lens=70; area((-0.30,-0.70,0.60),(0,-0.1,0),0.5,3.2,(1,0.78,0.55))
     area((-0.55,0.35,0.55),(0,0,0.03),0.22,4.2,(1,0.66,0.36)); area((0.7,0.9,0.7),(0,0,0),0.5,2.6,(0.32,0.52,1.0)); area((-0.35,-0.55,0.75),(0,0,0),0.6,0.35,(1,0.82,0.62),0.1)
 elif KIT:
     from food import soup
@@ -60,7 +85,7 @@ else:
     co.location=(0.018,-0.19,0.255); tgt=Vector((0,0.0,0.01)); cam.lens=62
     for o in keep: o.parent=None; o.location+=Vector((0.10-0.1535,0.17-(0.19 if 'saucer' in o.name else -0.05),0.004 if 'cup' in o.name else 0.001))
     area((-0.75,0.10,0.35),(0,0,0),0.2,4.5,(1,0.66,0.36)); area((0.8,0.15,0.5),(0,0,0),0.5,1.8,(0.35,0.55,1.0))
-co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler(); cam.shift_y=0.10 if scene=='close' else -0.12 if DESK else 0
+co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler(); cam.shift_y=0.10 if scene=='close' else -0.05 if scene=='sofa' else -0.12 if DESK else 0
 bpy.context.view_layer.update(); cam.dof.use_dof=True; cam.dof.focus_distance=(co.location-root.matrix_world.translation).length; cam.dof.aperture_fstop=9 if KIT else 11 if scene=='close' else 5.6
 if scene=='kitchen3': cam.dof.focus_distance=(co.location-Vector((0.015,-0.165,0.04))).length; cam.dof.aperture_fstop=8
 Wd=bpy.data.worlds.new('w'); S.world=Wd; Wd.use_nodes=True; nt=Wd.node_tree; e=nt.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(A+'cabin.hdr'); bg=nt.nodes['Background']; nt.links.new(e.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=0.07
